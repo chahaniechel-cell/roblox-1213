@@ -78,53 +78,28 @@
 <body class="text-slate-100">
   <div id="canvas-container"></div>
 
-  <!-- Top HUD -->
-  <div class="fixed top-3 left-3 right-3 z-20 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
-    <!-- Brand & Telemetry -->
-    <div class="glass-panel rounded-2xl px-3.5 py-2.5 flex items-center gap-3 pointer-events-auto">
-      <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-sky-400 to-indigo-500 flex items-center justify-center font-bold text-sm text-white shadow-lg">
-        N
-      </div>
-      <div>
-        <div class="flex items-center gap-2">
-          <span class="font-bold text-sm tracking-tight text-white">NOVAVERSE 3D</span>
-          <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-sky-500/25 text-sky-300 border border-sky-400/30">PBR HD</span>
-        </div>
-        <div class="text-[11px] text-slate-300 flex items-center gap-2 mt-0.5">
-          <span id="fps-counter">60 FPS</span>
-          <span class="text-slate-500">•</span>
-          <span id="cam-mode-label">3인칭 360°</span>
-          <span class="text-slate-500">•</span>
-          <span id="orb-counter" class="text-amber-300 font-semibold">⚡ 0/8</span>
-        </div>
-        <div class="mt-1.5 pt-1.5 border-t border-white/10 flex flex-wrap items-center gap-1.5 text-xs">
-          <span id="coin-display" class="font-bold text-emerald-300">💰 150 C</span>
-          <span id="cps-display" class="text-[10px] text-sky-300">(+0/초)</span>
-          <span id="mult-display" class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-semibold">x1.0</span>
-          <span class="text-slate-600">|</span>
-          <span id="point-display" class="font-bold text-pink-300">🎟️ 1,000 P</span>
-        </div>
-        <div class="w-44 h-1.5 bg-slate-800 rounded-full overflow-hidden mt-1">
-          <div id="goal-bar" class="h-full bg-gradient-to-r from-emerald-400 to-amber-400 transition-all duration-300" style="width: 1%"></div>
-        </div>
-        <div class="flex justify-between text-[9px] text-slate-400 mt-0.5">
-          <span id="rebirth-display">환생 0회</span>
-          <span>목표: 1억 C</span>
-        </div>
-      </div>
+  <!-- Slim Top HUD (Roblox-style minimal footprint) -->
+  <div class="fixed top-2.5 left-2.5 right-2.5 z-20 flex items-center justify-between gap-2 pointer-events-none">
+    <!-- Compact Status Pill -->
+    <div class="glass-panel rounded-full px-3 py-1.5 flex items-center gap-2.5 pointer-events-auto text-xs">
+      <span class="font-bold text-sky-300 tracking-tight hidden sm:inline">NOVAVERSE</span>
+      <span id="coin-display" class="font-bold text-emerald-300">💰 150 C</span>
+      <span id="cps-display" class="text-[10px] text-slate-300 hidden sm:inline">(+0/초)</span>
+      <span id="point-display" class="font-bold text-pink-300">🎟️ 1,000 P</span>
+      <span id="orb-counter" class="text-amber-300 font-semibold">⚡ 0/8</span>
+      <span id="fps-counter" class="text-[10px] text-slate-400 hidden md:inline">60 FPS</span>
+      <span id="cam-mode-label" class="hidden">3인칭 360°</span>
+      <span id="mult-display" class="hidden">x1.0</span>
     </div>
 
-    <!-- Environment & Camera Controls -->
-    <div class="glass-panel rounded-2xl p-1.5 flex flex-wrap items-center gap-1 pointer-events-auto">
-      <button id="btn-env-day" class="hud-btn active px-2.5 py-1.5 rounded-xl text-xs font-medium border border-transparent" title="맑은 낮 조명">낮</button>
-      <button id="btn-env-sunset" class="hud-btn px-2.5 py-1.5 rounded-xl text-xs font-medium border border-transparent" title="노을 조명">노을</button>
-      <button id="btn-env-night" class="hud-btn px-2.5 py-1.5 rounded-xl text-xs font-medium border border-transparent" title="네온 나이트 조명">네온</button>
-      <div class="w-px h-4 bg-white/15 mx-0.5"></div>
-      <button id="btn-quality" class="hud-btn active px-2.5 py-1.5 rounded-xl text-xs font-medium border border-transparent" title="렌더링 해상도 및 그림자 품질 전환">초고화질</button>
-      <button id="btn-avatar-color" class="hud-btn px-2.5 py-1.5 rounded-xl text-xs font-medium border border-transparent" title="아바타 포인트 컬러 변경">🎨 색상</button>
-      <button id="btn-shiftlock" class="hud-btn px-2.5 py-1.5 rounded-xl text-xs font-medium border border-transparent" title="카메라 방향에 맞춰 캐릭터 고정 (Shift)">시점고정</button>
-      <button id="btn-reset-cam" class="hud-btn px-2.5 py-1.5 rounded-xl text-xs font-medium border border-transparent" title="카메라 및 위치 초기화">초기화</button>
-      <button id="btn-sound" class="hud-btn px-2.5 py-1.5 rounded-xl text-xs font-medium border border-transparent" title="효과음 켜기/끄기">🔇</button>
+    <!-- Compact Icon & Setting Bar -->
+    <div class="glass-panel rounded-full p-1 flex items-center gap-0.5 pointer-events-auto">
+      <button id="btn-env-cycle" class="hud-btn px-2.5 py-1 rounded-full text-xs font-medium" title="조명 전환 (낮/노을/네온)">☀️ 낮</button>
+      <button id="btn-quality" class="hud-btn active px-2.5 py-1 rounded-full text-xs font-medium" title="화질 전환">HD</button>
+      <button id="btn-avatar-color" class="hud-btn px-2 py-1 rounded-full text-xs" title="아바타 색상 변경">🎨</button>
+      <button id="btn-shiftlock" class="hud-btn px-2.5 py-1 rounded-full text-xs font-medium" title="시점 고정">시점고정</button>
+      <button id="btn-reset-cam" class="hud-btn px-2 py-1 rounded-full text-xs" title="위치/카메라 초기화">↺</button>
+      <button id="btn-sound" class="hud-btn px-2 py-1 rounded-full text-xs" title="효과음">🔇</button>
     </div>
   </div>
 
@@ -143,29 +118,65 @@
     </button>
   </div>
 
-  <!-- Tycoon & Pet Progression Panel (Left Side) -->
-  <div class="fixed left-3 top-36 z-20 flex flex-col gap-1.5 pointer-events-auto max-w-[175px]">
-    <button id="btn-buy-gen" class="hud-btn glass-panel px-3 py-2 rounded-xl text-left border border-emerald-400/30">
-      <div class="text-[11px] font-bold text-emerald-300">🏭 수익기 건설/강화</div>
-      <div id="gen-cost-label" class="text-[10px] text-slate-300 mt-0.5">Lv.0 • 비용 50 C</div>
-    </button>
-    <button id="btn-buy-pet" class="hud-btn glass-panel px-3 py-2 rounded-xl text-left border border-purple-400/30">
-      <div class="text-[11px] font-bold text-purple-300">🥚 3D 펫 뽑기</div>
-      <div id="pet-cost-label" class="text-[10px] text-slate-300 mt-0.5">보유 0 • 100 C</div>
-      <div class="text-[9px] text-slate-400 mt-0.5">일반55% · 희귀30% · 전설15%</div>
-    </button>
-    <button id="btn-rebirth" class="hud-btn glass-panel px-3 py-2 rounded-xl text-left border border-amber-400/30 opacity-60">
-      <div class="text-[11px] font-bold text-amber-300">👑 환생 (영구 x3)</div>
-      <div id="rebirth-cost-label" class="text-[10px] text-slate-300 mt-0.5">필요: 10,000 C</div>
-    </button>
-    <button id="btn-mission-p" class="hud-btn glass-panel px-3 py-2 rounded-xl text-left border border-sky-400/35">
-      <div class="text-[11px] font-bold text-sky-300">📅 출석·미션 (+500 P)</div>
-      <div class="text-[10px] text-slate-300 mt-0.5">비게임 리워드 적립</div>
-    </button>
-    <button id="btn-gift-shop" class="hud-btn glass-panel px-3 py-2 rounded-xl text-left border border-pink-400/35">
-      <div class="text-[11px] font-bold text-pink-300">🎁 기프티콘 상점</div>
-      <div id="gift-count-label" class="text-[10px] text-slate-300 mt-0.5">보유 쿠폰 0장</div>
-    </button>
+  <!-- Growth & Tycoon Modal (Opened from bottom dock) -->
+  <div id="growth-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/65 backdrop-blur-sm p-4">
+    <div class="glass-panel rounded-3xl w-full max-w-sm p-5 border border-sky-400/30 text-slate-100">
+      <div class="flex items-center justify-between pb-3 border-b border-white/10">
+        <div>
+          <h2 class="text-base font-bold text-white">🏭 성장 & 1억 챌린지</h2>
+          <p class="text-[11px] text-slate-300 mt-0.5">현재 배수 <span id="modal-mult-display" class="text-amber-300 font-bold">x1.0</span> · <span id="rebirth-display">환생 0회</span></p>
+        </div>
+        <button id="btn-close-growth" class="hud-btn w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-xs font-bold">✕</button>
+      </div>
+      <div class="mt-3">
+        <div class="flex justify-between text-[10px] text-slate-300 mb-1">
+          <span>1억 코인 달성률</span>
+          <span id="goal-pct-label">0%</span>
+        </div>
+        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+          <div id="goal-bar" class="h-full bg-gradient-to-r from-emerald-400 to-amber-400 transition-all duration-300" style="width: 1%"></div>
+        </div>
+      </div>
+      <div class="mt-3.5 space-y-2">
+        <button id="btn-buy-gen" class="hud-btn w-full p-3 rounded-2xl bg-white/5 border border-emerald-400/30 flex items-center justify-between text-left">
+          <div>
+            <div class="text-xs font-bold text-emerald-300">🏭 수익기 건설/강화</div>
+            <div id="gen-cost-label" class="text-[11px] text-slate-300 mt-0.5">Lv.0 • 비용 50 C</div>
+          </div>
+          <span class="text-xs font-bold text-emerald-200">+수익</span>
+        </button>
+        <button id="btn-buy-pet" class="hud-btn w-full p-3 rounded-2xl bg-white/5 border border-purple-400/30 flex items-center justify-between text-left">
+          <div>
+            <div class="text-xs font-bold text-purple-300">🥚 3D 펫 뽑기</div>
+            <div id="pet-cost-label" class="text-[11px] text-slate-300 mt-0.5">보유 0 • 100 C</div>
+            <div class="text-[9px] text-slate-400 mt-0.5">일반 55% · 희귀 30% · 전설 15%</div>
+          </div>
+          <span class="text-xs font-bold text-purple-200">뽑기</span>
+        </button>
+        <button id="btn-rebirth" class="hud-btn w-full p-3 rounded-2xl bg-white/5 border border-amber-400/30 flex items-center justify-between text-left opacity-60">
+          <div>
+            <div class="text-xs font-bold text-amber-300">👑 환생 (영구 3배)</div>
+            <div id="rebirth-cost-label" class="text-[11px] text-slate-300 mt-0.5">필요: 10,000 C</div>
+          </div>
+          <span class="text-xs font-bold text-amber-200">초기화+x3</span>
+        </button>
+        <button id="btn-mission-p" class="hud-btn w-full p-3 rounded-2xl bg-white/5 border border-sky-400/30 flex items-center justify-between text-left">
+          <div>
+            <div class="text-xs font-bold text-sky-300">📅 출석·미션 리워드</div>
+            <div class="text-[11px] text-slate-300 mt-0.5">기프티콘용 활동 포인트 적립</div>
+          </div>
+          <span class="text-xs font-bold text-sky-200">+500 P</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4D Spawn Popover (Opened from bottom dock) -->
+  <div id="spawn-popover" class="fixed bottom-16 left-1/2 -translate-x-1/2 z-30 hidden glass-panel rounded-2xl p-2 flex items-center gap-1.5 border border-sky-400/30">
+    <button id="btn-spawn-car" class="hud-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-white/5 border border-white/10">🚗 호버카</button>
+    <button id="btn-spawn-bounce" class="hud-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-white/5 border border-white/10">🟣 바운스</button>
+    <button id="btn-spawn-crystal" class="hud-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-white/5 border border-white/10">💎 큐브</button>
+    <button id="btn-clear-spawns" class="hud-btn px-2.5 py-1.5 rounded-xl text-xs font-medium bg-rose-500/15 text-rose-200">비우기</button>
   </div>
 
   <!-- Gifticon Shop Modal -->
@@ -198,49 +209,29 @@
     <div class="glass-panel rounded-full px-4 py-1.5 text-xs font-medium text-sky-200 border border-sky-400/30"></div>
   </div>
 
-  <!-- Bottom HUD: Mobile Joystick + 4D Spawn Bar + Jump -->
+  <!-- Clean Bottom Dock + Subtle Controls -->
   <div class="fixed bottom-3 left-3 right-3 z-20 flex items-end justify-between gap-2 pointer-events-none">
-    <!-- Virtual Joystick (Touch & Mouse draggable) -->
-    <div class="pointer-events-auto flex flex-col items-center gap-1.5">
-      <div id="joystick-zone" aria-label="이동 조이스틱">
-        <div id="joystick-knob"></div>
+    <!-- Subtle Virtual Joystick -->
+    <div class="pointer-events-auto opacity-75 hover:opacity-100 transition-opacity">
+      <div id="joystick-zone" aria-label="이동 조이스틱" style="width:92px;height:92px;">
+        <div id="joystick-knob" style="width:38px;height:38px;"></div>
       </div>
     </div>
 
-    <!-- Center Chat + 4D Interactive Object Spawner + Controls Hint -->
-    <div class="flex flex-col items-center gap-2 pointer-events-auto max-w-full">
-      <div class="glass-panel rounded-full px-2 py-1 flex items-center gap-1.5 w-64 sm:w-80">
-        <input id="chat-input" type="text" maxlength="40" placeholder="아바타 말풍선 채팅 (Enter)..." class="bg-transparent text-xs text-white placeholder-slate-400 outline-none flex-1 px-2" />
-        <button id="btn-chat-send" class="hud-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-sky-500/30 text-sky-200 border border-sky-400/30">전송</button>
-      </div>
-      <div class="glass-panel rounded-2xl p-1.5 flex flex-wrap items-center justify-center gap-1.5">
-        <span class="text-[11px] font-semibold text-sky-300 px-2 hidden sm:inline">4D 소품 소환</span>
-        <button id="btn-spawn-car" class="hud-btn px-2.5 py-1.5 rounded-xl text-xs font-medium bg-white/5 border border-white/10">🚗 호버카</button>
-        <button id="btn-spawn-bounce" class="hud-btn px-2.5 py-1.5 rounded-xl text-xs font-medium bg-white/5 border border-white/10">🟣 바운스패드</button>
-        <button id="btn-spawn-crystal" class="hud-btn px-2.5 py-1.5 rounded-xl text-xs font-medium bg-white/5 border border-white/10">💎 네온큐브</button>
-        <button id="btn-clear-spawns" class="hud-btn px-2.5 py-1.5 rounded-xl text-xs font-medium bg-rose-500/15 border border-rose-400/25 text-rose-200">비우기</button>
-      </div>
-      <div class="glass-panel rounded-full px-3.5 py-1 text-[11px] text-slate-300 hidden md:flex items-center gap-2">
-        <span><strong class="text-white">WASD</strong> 이동</span>
-        <span class="text-slate-500">·</span>
-        <span><strong class="text-white">드래그</strong> 360° 회전</span>
-        <span class="text-slate-500">·</span>
-        <span><strong class="text-white">휠</strong> 1·3인칭 줌</span>
-        <span class="text-slate-500">·</span>
-        <span><strong class="text-white">Space</strong> 점프</span>
-        <span class="text-slate-500">·</span>
-        <span><strong class="text-white">Shift</strong> 달리기</span>
-      </div>
+    <!-- Single Slim Center Dock (Chat + 3 Menu Triggers) -->
+    <div class="pointer-events-auto glass-panel rounded-full px-2 py-1.5 flex items-center gap-1.5 max-w-[92vw]">
+      <input id="chat-input" type="text" maxlength="40" placeholder="채팅 입력..." class="bg-transparent text-xs text-white placeholder-slate-400 outline-none w-24 sm:w-44 px-2" />
+      <button id="btn-chat-send" class="hud-btn px-2 py-1 rounded-full text-[11px] font-semibold bg-sky-500/30 text-sky-200">전송</button>
+      <div class="w-px h-4 bg-white/15"></div>
+      <button id="btn-open-growth" class="hud-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-200">🏭 성장</button>
+      <button id="btn-toggle-spawn" class="hud-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-500/20 text-sky-200">✨ 소환</button>
+      <button id="btn-gift-shop" class="hud-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-pink-500/20 text-pink-200">🎁 상점 <span id="gift-count-label" class="text-[10px] opacity-80">0</span></button>
     </div>
 
-    <!-- Action Buttons (Jump & Sprint) -->
-    <div class="pointer-events-auto flex flex-col items-end gap-2">
-      <button id="btn-sprint" class="hud-btn glass-panel px-3.5 py-2 rounded-2xl text-xs font-semibold text-slate-200 border border-white/15">
-        ⚡ 달리기
-      </button>
-      <button id="btn-jump" class="hud-btn w-16 h-16 rounded-full bg-gradient-to-br from-sky-500/80 to-indigo-600/80 border border-sky-300/40 shadow-lg flex items-center justify-center font-bold text-xs text-white backdrop-blur-md">
-        점프
-      </button>
+    <!-- Subtle Action Buttons -->
+    <div class="pointer-events-auto flex flex-col items-end gap-1.5 opacity-80 hover:opacity-100 transition-opacity">
+      <button id="btn-sprint" class="hud-btn glass-panel px-3 py-1 rounded-full text-[11px] font-semibold text-slate-200">⚡ 달리기</button>
+      <button id="btn-jump" class="hud-btn w-13 h-13 w-12 h-12 rounded-full bg-sky-500/65 border border-sky-300/40 shadow-lg flex items-center justify-center font-bold text-xs text-white backdrop-blur-md">점프</button>
     </div>
   </div>
 
@@ -848,9 +839,9 @@
       // --- Environment Mode Switcher ---
       function setEnvironment(mode) {
         state.envMode = mode;
-        document.getElementById('btn-env-day').classList.toggle('active', mode === 'day');
-        document.getElementById('btn-env-sunset').classList.toggle('active', mode === 'sunset');
-        document.getElementById('btn-env-night').classList.toggle('active', mode === 'night');
+        const envLabels = { day: '☀️ 낮', sunset: '🌅 노을', night: '🌙 네온' };
+        const envBtn = document.getElementById('btn-env-cycle');
+        if (envBtn) envBtn.textContent = envLabels[mode] || '☀️ 낮';
 
         if (mode === 'day') {
           scene.background.setHex(0x0f172a);
@@ -912,13 +903,17 @@
         document.getElementById('rebirth-display').textContent = '환생 ' + state.rebirths + '회';
         document.getElementById('rebirth-cost-label').textContent = '필요: ' + formatCoins(state.rebirthCost) + ' C';
 
-        const pct = Math.min(100, Math.max(1, (state.coins / 100000000) * 100));
-        document.getElementById('goal-bar').style.width = pct + '%';
+        const pct = Math.min(100, Math.max(0.1, (state.coins / 100000000) * 100));
+        document.getElementById('goal-bar').style.width = Math.max(1, pct) + '%';
+        const pctEl = document.getElementById('goal-pct-label');
+        if (pctEl) pctEl.textContent = pct.toFixed(2) + '%';
+        const mmEl = document.getElementById('modal-mult-display');
+        if (mmEl) mmEl.textContent = 'x' + getTotalMult().toFixed(1);
 
         const rbBtn = document.getElementById('btn-rebirth');
         rbBtn.classList.toggle('opacity-60', state.coins < state.rebirthCost);
         document.getElementById('point-display').textContent = '🎟️ ' + formatCoins(state.activityPoints) + ' P';
-        document.getElementById('gift-count-label').textContent = '보유 쿠폰 ' + state.myCoupons.length + '장';
+        document.getElementById('gift-count-label').textContent = state.myCoupons.length;
         const modalBal = document.getElementById('modal-coin-balance');
         if (modalBal) modalBal.textContent = formatCoins(state.activityPoints) + ' P';
       }
@@ -1206,6 +1201,22 @@
           });
         }
       }
+
+      const growthModal = document.getElementById('growth-modal');
+      const spawnPopover = document.getElementById('spawn-popover');
+      document.getElementById('btn-open-growth').addEventListener('click', function () {
+        spawnPopover.classList.add('hidden');
+        growthModal.classList.remove('hidden');
+        growthModal.classList.add('flex');
+        updateEconomyUI();
+      });
+      document.getElementById('btn-close-growth').addEventListener('click', function () {
+        growthModal.classList.add('hidden');
+        growthModal.classList.remove('flex');
+      });
+      document.getElementById('btn-toggle-spawn').addEventListener('click', function () {
+        spawnPopover.classList.toggle('hidden');
+      });
 
       const giftModal = document.getElementById('gift-modal');
       document.getElementById('btn-gift-shop').addEventListener('click', function () {
@@ -1505,14 +1516,16 @@
       joyZone.addEventListener('pointercancel', resetJoystick);
 
       // HUD Button Bindings
-      document.getElementById('btn-env-day').addEventListener('click', function () { setEnvironment('day'); });
-      document.getElementById('btn-env-sunset').addEventListener('click', function () { setEnvironment('sunset'); });
-      document.getElementById('btn-env-night').addEventListener('click', function () { setEnvironment('night'); });
+      const envOrder = ['day', 'sunset', 'night'];
+      document.getElementById('btn-env-cycle').addEventListener('click', function () {
+        const next = envOrder[(envOrder.indexOf(state.envMode) + 1) % envOrder.length];
+        setEnvironment(next);
+      });
 
       document.getElementById('btn-quality').addEventListener('click', function () {
         state.ultraQuality = !state.ultraQuality;
         this.classList.toggle('active', state.ultraQuality);
-        this.textContent = state.ultraQuality ? '초고화질' : '균형모드';
+        this.textContent = state.ultraQuality ? 'HD' : 'SD';
         renderer.setPixelRatio(state.ultraQuality ? Math.min(window.devicePixelRatio || 1, 2) : 1);
         sunLight.shadow.mapSize.set(state.ultraQuality ? 2048 : 1024, state.ultraQuality ? 2048 : 1024);
         if (sunLight.shadow.map) {
