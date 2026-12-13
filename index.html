@@ -1,0 +1,1942 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NOVAVERSE 3D — 초고화질 웹 메타버스 프로토타입</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #090d16;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+    #canvas-container:active {
+      cursor: grabbing;
+    }
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.32);
+    }
+    .hud-btn {
+      transition: transform 0.14s ease, background-color 0.18s ease, border-color 0.18s ease;
+    }
+    .hud-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+    .hud-btn:active {
+      transform: scale(0.95);
+    }
+    .hud-btn.active {
+      background: rgba(56, 189, 248, 0.28);
+      border-color: rgba(56, 189, 248, 0.75);
+      color: #e0f2fe;
+    }
+    #joystick-zone {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.45);
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(8px);
+      touch-action: none;
+    }
+    #joystick-knob {
+      position: absolute;
+      width: 46px;
+      height: 46px;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      box-shadow: 0 4px 16px rgba(56, 189, 248, 0.45);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="text-slate-100">
+  <div id="canvas-container"></div>
+
+  <!-- Top HUD -->
+  <div class="fixed top-3 left-3 right-3 z-20 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
+    <!-- Brand & Telemetry -->
+    <div class="glass-panel rounded-2xl px-3.5 py-2.5 flex items-center gap-3 pointer-events-auto">
+      <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-sky-400 to-indigo-500 flex items-center justify-center font-bold text-sm text-white shadow-lg">
+        N
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="font-bold text-sm tracking-tight text-white">NOVAVERSE 3D</span>
+          <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-sky-500/25 text-sky-300 border border-sky-400/30">PBR HD</span>
+        </div>
+        <div class="text-[11px] text-slate-300 flex items-center gap-2 mt-0.5">
+          <span id="fps-counter">60 FPS</span>
+          <span class="text-slate-500">•</span>
+          <span id="cam-mode-label">3인칭 360°</span>
+          <span class="text-slate-500">•</span>
+          <span id="orb-counter" class="text-amber-300 font-semibold">⚡ 0/8</span>
+        </div>
+        <div class="mt-1.5 pt-1.5 border-t border-white/10 flex flex-wrap items-center gap-1.5 text-xs">
+          <span id="coin-display" class="font-bold text-emerald-300">💰 150 C</span>
+          <span id="cps-display" class="text-[10px] text-sky-300">(+0/초)</span>
+          <span id="mult-display" class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-semibold">x1.0</span>
+          <span class="text-slate-600">|</span>
+          <span id="point-display" class="font-bold text-pink-300">🎟️ 1,000 P</span>
+        </div>
+        <div class="w-44 h-1.5 bg-slate-800 rounded-full overflow-hidden mt-1">
+          <div id="goal-bar" class="h-full bg-gradient-to-r from-emerald-400 to-amber-400 transition-all duration-300" style="width: 1%"></div>
+        </div>
+        <div class="flex justify-between text-[9px] text-slate-400 mt-0.5">
+          <span id="rebirth-display">환생 0회</span>
+          <span>목표: 1억 C</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Environment & Camera Controls -->
+    <div class="glass-panel rounded-2xl p-1.5 flex flex-wrap items-center gap-1 pointer-events-auto">
+      <button id="btn-env-day" class="hud-btn active px-2.5 py-1.5 rounded-xl text-xs font-medium border border-transparent" title="맑은 낮 조명">낮</button>
+      <button id="btn-env-sunset" class="hud-btn px-2.5 py-1.5 rounded-xl text-xs font-medium border border-transparent" title="노을 조명">노을</button>
+      <button id="btn-env-night" class="hud-btn px-2.5 py-1.5 rounded-xl text-xs font-medium border border-transparent" title="네온 나이트 조명">네온</button>
+      <div class="w-px h-4 bg-white/15 mx-0.5"></div>
+      <button id="btn-quality" class="hud-btn active px-2.5 py-1.5 rounded-xl text-xs font-medium border border-transparent" title="렌더링 해상도 및 그림자 품질 전환">초고화질</button>
+      <button id="btn-avatar-color" class="hud-btn px-2.5 py-1.5 rounded-xl text-xs font-medium border border-transparent" title="아바타 포인트 컬러 변경">🎨 색상</button>
+      <button id="btn-shiftlock" class="hud-btn px-2.5 py-1.5 rounded-xl text-xs font-medium border border-transparent" title="카메라 방향에 맞춰 캐릭터 고정 (Shift)">시점고정</button>
+      <button id="btn-reset-cam" class="hud-btn px-2.5 py-1.5 rounded-xl text-xs font-medium border border-transparent" title="카메라 및 위치 초기화">초기화</button>
+      <button id="btn-sound" class="hud-btn px-2.5 py-1.5 rounded-xl text-xs font-medium border border-transparent" title="효과음 켜기/끄기">🔇</button>
+    </div>
+  </div>
+
+  <!-- 3D Projected Speech Bubble -->
+  <div id="speech-bubble" class="fixed z-20 pointer-events-none opacity-0 transition-opacity duration-200 -translate-x-1/2 -translate-y-full">
+    <div class="glass-panel rounded-2xl px-3.5 py-1.5 text-xs font-medium text-white border border-sky-400/40 whitespace-nowrap shadow-xl"></div>
+  </div>
+  <div id="npc-bubble" class="fixed z-20 pointer-events-none opacity-0 transition-opacity duration-200 -translate-x-1/2 -translate-y-full">
+    <div class="glass-panel rounded-2xl px-3 py-1 text-[11px] font-medium text-amber-200 border border-amber-400/40 whitespace-nowrap shadow-lg"></div>
+  </div>
+
+  <!-- Vehicle Interact Prompt -->
+  <div id="vehicle-prompt" class="fixed bottom-32 left-1/2 -translate-x-1/2 z-25 hidden pointer-events-auto">
+    <button id="btn-drive-toggle" class="hud-btn glass-panel px-4 py-2 rounded-full text-xs font-bold text-amber-200 border border-amber-400/50 shadow-lg">
+      🚗 탑승하기 (F)
+    </button>
+  </div>
+
+  <!-- Tycoon & Pet Progression Panel (Left Side) -->
+  <div class="fixed left-3 top-36 z-20 flex flex-col gap-1.5 pointer-events-auto max-w-[175px]">
+    <button id="btn-buy-gen" class="hud-btn glass-panel px-3 py-2 rounded-xl text-left border border-emerald-400/30">
+      <div class="text-[11px] font-bold text-emerald-300">🏭 수익기 건설/강화</div>
+      <div id="gen-cost-label" class="text-[10px] text-slate-300 mt-0.5">Lv.0 • 비용 50 C</div>
+    </button>
+    <button id="btn-buy-pet" class="hud-btn glass-panel px-3 py-2 rounded-xl text-left border border-purple-400/30">
+      <div class="text-[11px] font-bold text-purple-300">🥚 3D 펫 뽑기</div>
+      <div id="pet-cost-label" class="text-[10px] text-slate-300 mt-0.5">보유 0 • 100 C</div>
+      <div class="text-[9px] text-slate-400 mt-0.5">일반55% · 희귀30% · 전설15%</div>
+    </button>
+    <button id="btn-rebirth" class="hud-btn glass-panel px-3 py-2 rounded-xl text-left border border-amber-400/30 opacity-60">
+      <div class="text-[11px] font-bold text-amber-300">👑 환생 (영구 x3)</div>
+      <div id="rebirth-cost-label" class="text-[10px] text-slate-300 mt-0.5">필요: 10,000 C</div>
+    </button>
+    <button id="btn-mission-p" class="hud-btn glass-panel px-3 py-2 rounded-xl text-left border border-sky-400/35">
+      <div class="text-[11px] font-bold text-sky-300">📅 출석·미션 (+500 P)</div>
+      <div class="text-[10px] text-slate-300 mt-0.5">비게임 리워드 적립</div>
+    </button>
+    <button id="btn-gift-shop" class="hud-btn glass-panel px-3 py-2 rounded-xl text-left border border-pink-400/35">
+      <div class="text-[11px] font-bold text-pink-300">🎁 기프티콘 상점</div>
+      <div id="gift-count-label" class="text-[10px] text-slate-300 mt-0.5">보유 쿠폰 0장</div>
+    </button>
+  </div>
+
+  <!-- Gifticon Shop Modal -->
+  <div id="gift-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+    <div class="glass-panel rounded-3xl w-full max-w-md p-5 border border-pink-400/30 text-slate-100 max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-white/10">
+        <div>
+          <h2 class="text-base font-bold text-white flex items-center gap-2">🎁 활동 포인트 기프티콘 교환소</h2>
+          <p class="text-[11px] text-slate-300 mt-0.5">보유 활동 포인트: <span id="modal-coin-balance" class="font-bold text-pink-300">0 P</span> <span class="text-slate-500">(게임 코인과 분리됨)</span></p>
+        </div>
+        <button id="btn-close-gift" class="hud-btn w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-xs font-bold">✕</button>
+      </div>
+
+      <div class="flex gap-1.5 mt-3">
+        <button id="tab-gift-buy" class="hud-btn active flex-1 py-1.5 rounded-xl text-xs font-semibold border border-transparent">교환 상품</button>
+        <button id="tab-gift-inv" class="hud-btn flex-1 py-1.5 rounded-xl text-xs font-semibold border border-transparent">내 쿠폰함 (<span id="inv-tab-count">0</span>)</button>
+      </div>
+
+      <div id="gift-list-buy" class="mt-3 space-y-2 overflow-y-auto pr-1 flex-1"></div>
+      <div id="gift-list-inv" class="mt-3 space-y-2 overflow-y-auto pr-1 flex-1 hidden"></div>
+
+      <p class="text-[10px] text-slate-400 mt-3 pt-2 border-t border-white/10 leading-relaxed">
+        * 법적 안전 설계: 게임 내 재화(C)는 현금·경품 교환이 불가하며, 출석·미션으로 적립되는 활동 포인트(P)만 교환 가능합니다. 실제 출시 시 법률 검토를 권장합니다.
+      </p>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-30 pointer-events-none opacity-0 transition-opacity duration-300">
+    <div class="glass-panel rounded-full px-4 py-1.5 text-xs font-medium text-sky-200 border border-sky-400/30"></div>
+  </div>
+
+  <!-- Bottom HUD: Mobile Joystick + 4D Spawn Bar + Jump -->
+  <div class="fixed bottom-3 left-3 right-3 z-20 flex items-end justify-between gap-2 pointer-events-none">
+    <!-- Virtual Joystick (Touch & Mouse draggable) -->
+    <div class="pointer-events-auto flex flex-col items-center gap-1.5">
+      <div id="joystick-zone" aria-label="이동 조이스틱">
+        <div id="joystick-knob"></div>
+      </div>
+    </div>
+
+    <!-- Center Chat + 4D Interactive Object Spawner + Controls Hint -->
+    <div class="flex flex-col items-center gap-2 pointer-events-auto max-w-full">
+      <div class="glass-panel rounded-full px-2 py-1 flex items-center gap-1.5 w-64 sm:w-80">
+        <input id="chat-input" type="text" maxlength="40" placeholder="아바타 말풍선 채팅 (Enter)..." class="bg-transparent text-xs text-white placeholder-slate-400 outline-none flex-1 px-2" />
+        <button id="btn-chat-send" class="hud-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-sky-500/30 text-sky-200 border border-sky-400/30">전송</button>
+      </div>
+      <div class="glass-panel rounded-2xl p-1.5 flex flex-wrap items-center justify-center gap-1.5">
+        <span class="text-[11px] font-semibold text-sky-300 px-2 hidden sm:inline">4D 소품 소환</span>
+        <button id="btn-spawn-car" class="hud-btn px-2.5 py-1.5 rounded-xl text-xs font-medium bg-white/5 border border-white/10">🚗 호버카</button>
+        <button id="btn-spawn-bounce" class="hud-btn px-2.5 py-1.5 rounded-xl text-xs font-medium bg-white/5 border border-white/10">🟣 바운스패드</button>
+        <button id="btn-spawn-crystal" class="hud-btn px-2.5 py-1.5 rounded-xl text-xs font-medium bg-white/5 border border-white/10">💎 네온큐브</button>
+        <button id="btn-clear-spawns" class="hud-btn px-2.5 py-1.5 rounded-xl text-xs font-medium bg-rose-500/15 border border-rose-400/25 text-rose-200">비우기</button>
+      </div>
+      <div class="glass-panel rounded-full px-3.5 py-1 text-[11px] text-slate-300 hidden md:flex items-center gap-2">
+        <span><strong class="text-white">WASD</strong> 이동</span>
+        <span class="text-slate-500">·</span>
+        <span><strong class="text-white">드래그</strong> 360° 회전</span>
+        <span class="text-slate-500">·</span>
+        <span><strong class="text-white">휠</strong> 1·3인칭 줌</span>
+        <span class="text-slate-500">·</span>
+        <span><strong class="text-white">Space</strong> 점프</span>
+        <span class="text-slate-500">·</span>
+        <span><strong class="text-white">Shift</strong> 달리기</span>
+      </div>
+    </div>
+
+    <!-- Action Buttons (Jump & Sprint) -->
+    <div class="pointer-events-auto flex flex-col items-end gap-2">
+      <button id="btn-sprint" class="hud-btn glass-panel px-3.5 py-2 rounded-2xl text-xs font-semibold text-slate-200 border border-white/15">
+        ⚡ 달리기
+      </button>
+      <button id="btn-jump" class="hud-btn w-16 h-16 rounded-full bg-gradient-to-br from-sky-500/80 to-indigo-600/80 border border-sky-300/40 shadow-lg flex items-center justify-center font-bold text-xs text-white backdrop-blur-md">
+        점프
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // --- State & Config ---
+      const state = {
+        ultraQuality: true,
+        shiftLock: false,
+        soundEnabled: false,
+        sprinting: false,
+        envMode: 'day',
+        camYaw: 0,
+        camPitch: 0.38,
+        camDist: 7.5,
+        targetCamYaw: 0,
+        targetCamPitch: 0.38,
+        targetCamDist: 7.5,
+        isDragging: false,
+        lastPointerX: 0,
+        lastPointerY: 0,
+        pinchDist: 0,
+        joyX: 0,
+        joyY: 0,
+        joyActive: false,
+        drivingCar: null,
+        carSpeed: 0,
+        avatarColorIdx: 0,
+        orbsCollected: 0,
+        bubbleText: '',
+        bubbleUntil: 0,
+        coins: 150,
+        activityPoints: 1000,
+        genLevel: 0,
+        genCost: 50,
+        petCount: 0,
+        petCost: 100,
+        petMult: 1.0,
+        rebirths: 0,
+        rebirthCost: 10000,
+        rebirthMult: 1.0,
+        myCoupons: [],
+        giftTab: 'buy'
+      };
+
+      const keys = {};
+      const colliders = [];
+      const dynamicObjects = [];
+      const bouncePads = [];
+      const floatingItems = [];
+      const parkourPlatforms = [];
+      const energyOrbs = [];
+      const pets = [];
+      const tycoonBuildings = [];
+      const particles = [];
+      const npcs = [];
+
+      // --- Web Audio Synthesizer (No external audio files) ---
+      let audioCtx = null;
+      function ensureAudio() {
+        if (!state.soundEnabled) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(function () {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, duration, type, volume) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type || 'sine';
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(40, freq * 0.5), ctx.currentTime + duration);
+        gain.gain.setValueAtTime(volume || 0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      }
+
+      // --- Toast Helper ---
+      const toastEl = document.getElementById('toast');
+      const toastInner = toastEl.querySelector('div');
+      let toastTimer = null;
+      function showToast(msg) {
+        toastInner.textContent = msg;
+        toastEl.style.opacity = '1';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.style.opacity = '0';
+        }, 2000);
+      }
+
+      // --- Procedural High-Res PBR Textures ---
+      function createPlazaTileTextures() {
+        const size = 512;
+        const colorCanvas = document.createElement('canvas');
+        colorCanvas.width = size;
+        colorCanvas.height = size;
+        const ctx = colorCanvas.getContext('2d');
+
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(0, 0, size, size);
+
+        // Subtle stone/marble noise
+        for (let i = 0; i < 2400; i++) {
+          const x = Math.random() * size;
+          const y = Math.random() * size;
+          const r = 1 + Math.random() * 2.5;
+          ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.06)';
+          ctx.fillRect(x, y, r, r);
+        }
+
+        // Crisp architectural tile seams
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(2, 2, size - 4, size - 4);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(size / 2, 0);
+        ctx.lineTo(size / 2, size);
+        ctx.moveTo(0, size / 2);
+        ctx.lineTo(size, size / 2);
+        ctx.stroke();
+
+        const roughCanvas = document.createElement('canvas');
+        roughCanvas.width = size;
+        roughCanvas.height = size;
+        const rctx = roughCanvas.getContext('2d');
+        rctx.fillStyle = '#484848'; // glossy polished stone base
+        rctx.fillRect(0, 0, size, size);
+        for (let i = 0; i < 1800; i++) {
+          const x = Math.random() * size;
+          const y = Math.random() * size;
+          rctx.fillStyle = Math.random() > 0.5 ? 'rgba(130,130,130,0.18)' : 'rgba(30,30,30,0.2)';
+          rctx.fillRect(x, y, 4, 4);
+        }
+        rctx.strokeStyle = '#d0d0d0';
+        rctx.lineWidth = 4;
+        rctx.strokeRect(2, 2, size - 4, size - 4);
+
+        const map = new THREE.CanvasTexture(colorCanvas);
+        map.wrapS = THREE.RepeatWrapping;
+        map.wrapT = THREE.RepeatWrapping;
+        map.repeat.set(22, 22);
+        map.encoding = THREE.sRGBEncoding;
+        map.anisotropy = 8;
+
+        const roughnessMap = new THREE.CanvasTexture(roughCanvas);
+        roughnessMap.wrapS = THREE.RepeatWrapping;
+        roughnessMap.wrapT = THREE.RepeatWrapping;
+        roughnessMap.repeat.set(22, 22);
+        roughnessMap.anisotropy = 8;
+
+        return { map: map, roughnessMap: roughnessMap };
+      }
+
+      function createBrushedMetalTexture() {
+        const size = 256;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#808080';
+        ctx.fillRect(0, 0, size, size);
+        for (let y = 0; y < size; y++) {
+          const v = 110 + Math.floor(Math.random() * 35);
+          ctx.fillStyle = 'rgb(' + v + ',' + v + ',' + v + ')';
+          ctx.fillRect(0, y, size, 1);
+        }
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        return tex;
+      }
+
+      // --- Three.js Core Setup ---
+      const container = document.getElementById('canvas-container');
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x0f172a);
+      scene.fog = new THREE.FogExp2(0x0f172a, 0.011);
+
+      const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.15, 220);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.physicallyCorrectLights = true;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.15;
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      container.appendChild(renderer.domElement);
+
+      // Procedural Environment Map for genuine PBR reflections
+      const pmremGenerator = new THREE.PMREMGenerator(renderer);
+      pmremGenerator.compileEquirectangularShader();
+
+      function buildEnvTexture(topColor, midColor, bottomColor) {
+        const envScene = new THREE.Scene();
+        const geo = new THREE.SphereGeometry(50, 32, 24);
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 256;
+        const ctx = canvas.getContext('2d');
+        const grad = ctx.createLinearGradient(0, 0, 0, 256);
+        grad.addColorStop(0, topColor);
+        grad.addColorStop(0.5, midColor);
+        grad.addColorStop(1, bottomColor);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 512, 256);
+        // Bright studio softbox highlights for crisp PBR speculars
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        ctx.beginPath();
+        ctx.arc(140, 64, 28, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.55)';
+        ctx.beginPath();
+        ctx.arc(380, 90, 36, 0, Math.PI * 2);
+        ctx.fill();
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.mapping = THREE.EquirectangularReflectionMapping;
+        tex.encoding = THREE.sRGBEncoding;
+        const mat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide });
+        envScene.add(new THREE.Mesh(geo, mat));
+        const rt = pmremGenerator.fromScene(envScene, 0.04);
+        tex.dispose();
+        geo.dispose();
+        mat.dispose();
+        return rt.texture;
+      }
+
+      // --- Lighting ---
+      const hemiLight = new THREE.HemisphereLight(0xbae6fd, 0x1e293b, 1.0);
+      scene.add(hemiLight);
+
+      const sunLight = new THREE.DirectionalLight(0xfffbeb, 3.2);
+      sunLight.position.set(22, 32, 18);
+      sunLight.castShadow = true;
+      sunLight.shadow.mapSize.width = 2048;
+      sunLight.shadow.mapSize.height = 2048;
+      sunLight.shadow.camera.near = 2;
+      sunLight.shadow.camera.far = 90;
+      const d = 34;
+      sunLight.shadow.camera.left = -d;
+      sunLight.shadow.camera.right = d;
+      sunLight.shadow.camera.top = d;
+      sunLight.shadow.camera.bottom = -d;
+      sunLight.shadow.bias = -0.0004;
+      scene.add(sunLight);
+
+      const accentLight1 = new THREE.PointLight(0x38bdf8, 6, 26, 1.5);
+      accentLight1.position.set(0, 5.5, 0);
+      scene.add(accentLight1);
+
+      const accentLight2 = new THREE.PointLight(0xa855f7, 4.5, 22, 1.5);
+      accentLight2.position.set(-12, 4, -10);
+      scene.add(accentLight2);
+
+      // --- World Geometry (PBR Plaza) ---
+      const tileTex = createPlazaTileTextures();
+      const metalBump = createBrushedMetalTexture();
+
+      const floorMat = new THREE.MeshStandardMaterial({
+        map: tileTex.map,
+        roughnessMap: tileTex.roughnessMap,
+        roughness: 0.28,
+        metalness: 0.25
+      });
+      const floor = new THREE.Mesh(new THREE.CylinderGeometry(48, 50, 1, 64), floorMat);
+      floor.position.y = -0.5;
+      floor.receiveShadow = true;
+      scene.add(floor);
+
+      // Glowing outer rim ring
+      const rimMat = new THREE.MeshStandardMaterial({
+        color: 0x0ea5e9,
+        emissive: 0x0284c7,
+        emissiveIntensity: 1.5,
+        roughness: 0.2,
+        metalness: 0.8
+      });
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(47.8, 0.22, 16, 96), rimMat);
+      rim.rotation.x = Math.PI / 2;
+      rim.position.y = 0.05;
+      scene.add(rim);
+
+      // Central Holographic Monument
+      const metalMat = new THREE.MeshStandardMaterial({
+        color: 0xcbd5e1,
+        roughness: 0.22,
+        metalness: 0.9,
+        roughnessMap: metalBump
+      });
+      const darkMetalMat = new THREE.MeshStandardMaterial({
+        color: 0x1e293b,
+        roughness: 0.35,
+        metalness: 0.85
+      });
+      const glassMat = new THREE.MeshPhysicalMaterial({
+        color: 0x38bdf8,
+        metalness: 0.1,
+        roughness: 0.05,
+        transmission: 0.65,
+        transparent: true,
+        opacity: 0.78,
+        reflectivity: 0.95
+      });
+
+      const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.8, 0.8, 32), darkMetalMat);
+      pedestal.position.set(0, 0.4, -10);
+      pedestal.castShadow = true;
+      pedestal.receiveShadow = true;
+      scene.add(pedestal);
+      colliders.push({ x: 0, z: -10, radius: 3.6, height: 1.2 });
+
+      const coreCrystal = new THREE.Mesh(new THREE.OctahedronGeometry(1.35, 0), glassMat);
+      coreCrystal.position.set(0, 3.2, -10);
+      coreCrystal.castShadow = true;
+      scene.add(coreCrystal);
+      floatingItems.push({ mesh: coreCrystal, baseY: 3.2, speed: 1.4, rot: 0.7 });
+
+      const haloRing = new THREE.Mesh(new THREE.TorusGeometry(2.1, 0.08, 16, 64), rimMat);
+      haloRing.position.set(0, 3.2, -10);
+      scene.add(haloRing);
+      floatingItems.push({ mesh: haloRing, baseY: 3.2, speed: 1.4, rot: -1.1, tilt: true });
+
+      // Architectural Pillars & Glass Arches around the plaza
+      const archAngles = [0, Math.PI / 3, (2 * Math.PI) / 3, Math.PI, (4 * Math.PI) / 3, (5 * Math.PI) / 3];
+      archAngles.forEach(function (ang, idx) {
+        const dist = 17;
+        const px = Math.cos(ang) * dist;
+        const pz = Math.sin(ang) * dist;
+
+        const base = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.6, 2.2), darkMetalMat);
+        base.position.set(px, 0.3, pz);
+        base.castShadow = true;
+        base.receiveShadow = true;
+        scene.add(base);
+
+        const col = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.7, 6.2, 20), metalMat);
+        col.position.set(px, 3.4, pz);
+        col.castShadow = true;
+        col.receiveShadow = true;
+        scene.add(col);
+
+        const capGlow = new THREE.Mesh(
+          new THREE.SphereGeometry(0.42, 16, 16),
+          new THREE.MeshStandardMaterial({
+            color: idx % 2 === 0 ? 0x38bdf8 : 0xc084fc,
+            emissive: idx % 2 === 0 ? 0x0ea5e9 : 0x9333ea,
+            emissiveIntensity: 1.8,
+            roughness: 0.15
+          })
+        );
+        capGlow.position.set(px, 6.9, pz);
+        scene.add(capGlow);
+        floatingItems.push({ mesh: capGlow, baseY: 6.9, speed: 2 + idx * 0.2, rot: 0.4 });
+
+        colliders.push({ x: px, z: pz, radius: 1.25, height: 7.5 });
+      });
+
+      // Elevated Skywalk Platform with Ramp
+      const platform = new THREE.Mesh(new THREE.BoxGeometry(9, 0.5, 9), metalMat);
+      platform.position.set(11, 2.2, 6);
+      platform.castShadow = true;
+      platform.receiveShadow = true;
+      scene.add(platform);
+
+      const ramp = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.3, 8.2), darkMetalMat);
+      ramp.position.set(11, 1.1, -1.5);
+      ramp.rotation.x = -0.28;
+      ramp.castShadow = true;
+      ramp.receiveShadow = true;
+      scene.add(ramp);
+
+      // Default Bounce Pad
+      function addBouncePad(x, z) {
+        const group = new THREE.Group();
+        const padBase = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.5, 0.28, 24), darkMetalMat);
+        padBase.castShadow = true;
+        padBase.receiveShadow = true;
+        const padGlow = new THREE.Mesh(
+          new THREE.CylinderGeometry(1.05, 1.05, 0.32, 24),
+          new THREE.MeshStandardMaterial({
+            color: 0xa855f7,
+            emissive: 0x9333ea,
+            emissiveIntensity: 1.6,
+            roughness: 0.2,
+            metalness: 0.5
+          })
+        );
+        group.add(padBase, padGlow);
+        group.position.set(x, 0.14, z);
+        scene.add(group);
+        bouncePads.push({ x: x, z: z, radius: 1.4, mesh: group });
+        return group;
+      }
+      addBouncePad(-7, 6);
+
+      // Obby / Parkour Floating Steps extending from the elevated platform
+      const obbySteps = [
+        { x: 11, y: 3.3, z: 13.5, w: 3.6, d: 3.6 },
+        { x: 6, y: 4.3, z: 16.5, w: 3.4, d: 3.4 },
+        { x: 0, y: 5.3, z: 16.5, w: 4.5, d: 4.5 }
+      ];
+      obbySteps.forEach(function (st) {
+        const stepMesh = new THREE.Mesh(new THREE.BoxGeometry(st.w, 0.45, st.d), metalMat);
+        stepMesh.position.set(st.x, st.y, st.z);
+        stepMesh.castShadow = true;
+        stepMesh.receiveShadow = true;
+        scene.add(stepMesh);
+        parkourPlatforms.push({
+          minX: st.x - st.w / 2,
+          maxX: st.x + st.w / 2,
+          minZ: st.z - st.d / 2,
+          maxZ: st.z + st.d / 2,
+          topY: st.y + 0.225
+        });
+      });
+
+      // 8 Collectible Energy Orbs
+      const orbCoords = [
+        [0, 1.2, -3],
+        [-7, 1.2, 6],
+        [11, 1.8, -1],
+        [11, 3.6, 6],
+        [11, 4.7, 13.5],
+        [6, 5.7, 16.5],
+        [0, 6.7, 16.5],
+        [-12, 1.2, -8]
+      ];
+      const orbMat = new THREE.MeshStandardMaterial({
+        color: 0xfbbf24,
+        emissive: 0xf59e0b,
+        emissiveIntensity: 1.4,
+        roughness: 0.15,
+        metalness: 0.85
+      });
+      orbCoords.forEach(function (c) {
+        const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.42, 1), orbMat);
+        orb.position.set(c[0], c[1], c[2]);
+        orb.castShadow = true;
+        scene.add(orb);
+        energyOrbs.push({ mesh: orb, baseY: c[1], collected: false });
+      });
+
+      // --- Original Sleek 3D Avatar (Non-blocky, Articulated) ---
+      const avatarGroup = new THREE.Group();
+      scene.add(avatarGroup);
+
+      const bodySuitMat = new THREE.MeshStandardMaterial({
+        color: 0xf8fafc,
+        roughness: 0.28,
+        metalness: 0.35
+      });
+      const accentSuitMat = new THREE.MeshStandardMaterial({
+        color: 0x0ea5e9,
+        emissive: 0x0284c7,
+        emissiveIntensity: 0.45,
+        roughness: 0.2,
+        metalness: 0.7
+      });
+      const visorMat = new THREE.MeshPhysicalMaterial({
+        color: 0x0f172a,
+        roughness: 0.06,
+        metalness: 0.9,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.05
+      });
+
+      // Torso
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.28, 0.85, 20), bodySuitMat);
+      torso.position.y = 1.25;
+      torso.castShadow = true;
+      avatarGroup.add(torso);
+
+      const chestCore = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 16), accentSuitMat);
+      chestCore.position.set(0, 1.35, -0.32);
+      avatarGroup.add(chestCore);
+
+      // Head + Visor (Facing -Z forward)
+      const headGroup = new THREE.Group();
+      headGroup.position.y = 1.98;
+      const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.34, 24, 24), bodySuitMat);
+      headMesh.castShadow = true;
+      const visorMesh = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.2, 0.28), visorMat);
+      visorMesh.position.set(0, 0.02, -0.2);
+      const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.04, 12, 12), accentSuitMat);
+      eyeL.position.set(-0.11, 0.03, -0.34);
+      const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.04, 12, 12), accentSuitMat);
+      eyeR.position.set(0.11, 0.03, -0.34);
+      const crownMat = new THREE.MeshStandardMaterial({
+        color: 0xfbbf24,
+        emissive: 0xd97706,
+        emissiveIntensity: 0.7,
+        roughness: 0.15,
+        metalness: 0.9
+      });
+      const crownMesh = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.28, 6), crownMat);
+      crownMesh.position.set(0, 0.45, 0);
+      crownMesh.visible = false;
+      headGroup.add(headMesh, visorMesh, eyeL, eyeR, crownMesh);
+      avatarGroup.add(headGroup);
+
+      // Limbs (Pivoted at shoulder/hip)
+      function makeLimb(rTop, rBot, len, mat) {
+        const pivot = new THREE.Group();
+        const mesh = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBot, len, 14), mat);
+        mesh.position.y = -len / 2;
+        mesh.castShadow = true;
+        pivot.add(mesh);
+        return pivot;
+      }
+
+      const leftArm = makeLimb(0.11, 0.09, 0.72, bodySuitMat);
+      leftArm.position.set(-0.46, 1.62, 0);
+      const rightArm = makeLimb(0.11, 0.09, 0.72, bodySuitMat);
+      rightArm.position.set(0.46, 1.62, 0);
+      const leftLeg = makeLimb(0.14, 0.11, 0.82, darkMetalMat);
+      leftLeg.position.set(-0.18, 0.84, 0);
+      const rightLeg = makeLimb(0.14, 0.11, 0.82, darkMetalMat);
+      rightLeg.position.set(0.18, 0.84, 0);
+
+      avatarGroup.add(leftArm, rightArm, leftLeg, rightLeg);
+
+      // --- 3D Particle Burst System ---
+      const particleGeo = new THREE.SphereGeometry(0.11, 8, 8);
+      function spawnParticles(pos, hexColor, count) {
+        const mat = new THREE.MeshBasicMaterial({ color: hexColor });
+        for (let i = 0; i < (count || 14); i++) {
+          const p = new THREE.Mesh(particleGeo, mat);
+          p.position.copy(pos);
+          scene.add(p);
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 2.0 + Math.random() * 4.5;
+          particles.push({
+            mesh: p,
+            vx: Math.cos(angle) * speed,
+            vy: 2.5 + Math.random() * 5.0,
+            vz: Math.sin(angle) * speed,
+            life: 0.75
+          });
+        }
+      }
+
+      // --- 3 Autonomous AI NPC Avatars ---
+      function createNpcAvatar(name, accentHex, startX, startZ, line) {
+        const g = new THREE.Group();
+        const nAcc = new THREE.MeshStandardMaterial({ color: accentHex, emissive: accentHex, emissiveIntensity: 0.5, roughness: 0.2, metalness: 0.7 });
+        const nTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.26, 0.8, 16), bodySuitMat);
+        nTorso.position.y = 1.2;
+        nTorso.castShadow = true;
+        const nHead = new THREE.Mesh(new THREE.SphereGeometry(0.31, 18, 18), bodySuitMat);
+        nHead.position.y = 1.88;
+        nHead.castShadow = true;
+        const nVisor = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.16, 0.24), visorMat);
+        nVisor.position.set(0, 1.9, -0.18);
+        const nRing = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.04, 8, 24), nAcc);
+        nRing.rotation.x = Math.PI / 2;
+        nRing.position.y = 0.08;
+        const nLegL = makeLimb(0.12, 0.1, 0.78, darkMetalMat);
+        nLegL.position.set(-0.16, 0.8, 0);
+        const nLegR = makeLimb(0.12, 0.1, 0.78, darkMetalMat);
+        nLegR.position.set(0.16, 0.8, 0);
+        g.add(nTorso, nHead, nVisor, nRing, nLegL, nLegR);
+        g.position.set(startX, 0, startZ);
+        scene.add(g);
+        npcs.push({
+          name: name,
+          line: line,
+          mesh: g,
+          legL: nLegL,
+          legR: nLegR,
+          targetX: startX + (Math.random() - 0.5) * 14,
+          targetZ: startZ + (Math.random() - 0.5) * 14,
+          waitTimer: 0,
+          cycle: Math.random() * 6
+        });
+      }
+      createNpcAvatar('루나', 0xf43f5e, -5, -4, '루나: 저도 곧 1억 코인 달성해요!');
+      createNpcAvatar('카이', 0x10b981, 6, -6, '카이: 호버카 타고 광장 한 바퀴 돌래요?');
+      createNpcAvatar('미니', 0xfbbf24, -2, 10, '미니: 공중 발판 위에 에너지 오브가 있어요!');
+
+      const player = {
+        pos: new THREE.Vector3(0, 0, 5),
+        vel: new THREE.Vector3(0, 0, 0),
+        yaw: 0,
+        onGround: true,
+        walkCycle: 0
+      };
+      avatarGroup.position.copy(player.pos);
+
+      // --- Environment Mode Switcher ---
+      function setEnvironment(mode) {
+        state.envMode = mode;
+        document.getElementById('btn-env-day').classList.toggle('active', mode === 'day');
+        document.getElementById('btn-env-sunset').classList.toggle('active', mode === 'sunset');
+        document.getElementById('btn-env-night').classList.toggle('active', mode === 'night');
+
+        if (mode === 'day') {
+          scene.background.setHex(0x0f172a);
+          scene.fog.color.setHex(0x0f172a);
+          scene.environment = buildEnvTexture('#38bdf8', '#e0f2fe', '#1e293b');
+          sunLight.color.setHex(0xfffbeb);
+          sunLight.intensity = 3.2;
+          sunLight.position.set(22, 32, 18);
+          hemiLight.intensity = 1.05;
+          accentLight1.intensity = 5.5;
+          renderer.toneMappingExposure = 1.15;
+        } else if (mode === 'sunset') {
+          scene.background.setHex(0x1f122b);
+          scene.fog.color.setHex(0x1f122b);
+          scene.environment = buildEnvTexture('#7c3aed', '#fb923c', '#1e1b4b');
+          sunLight.color.setHex(0xff9e64);
+          sunLight.intensity = 3.5;
+          sunLight.position.set(-28, 14, -18);
+          hemiLight.intensity = 0.85;
+          accentLight1.intensity = 7.0;
+          renderer.toneMappingExposure = 1.2;
+        } else {
+          scene.background.setHex(0x050814);
+          scene.fog.color.setHex(0x050814);
+          scene.environment = buildEnvTexture('#0f172a', '#1e1b4b', '#020617');
+          sunLight.color.setHex(0x818cf8);
+          sunLight.intensity = 1.2;
+          sunLight.position.set(12, 28, -16);
+          hemiLight.intensity = 0.55;
+          accentLight1.intensity = 10.5;
+          renderer.toneMappingExposure = 1.3;
+        }
+      }
+      setEnvironment('day');
+
+      // --- Tycoon & Pet & Rebirth Progression System ---
+      function formatCoins(n) {
+        if (n >= 100000000) return (n / 100000000).toFixed(2) + '억';
+        if (n >= 10000) return (n / 10000).toFixed(1) + '만';
+        return Math.floor(n).toLocaleString('ko-KR');
+      }
+
+      function getTotalMult() {
+        return state.petMult * state.rebirthMult;
+      }
+
+      function getCPS() {
+        if (state.genLevel === 0) return 0;
+        const base = Math.pow(2.15, state.genLevel - 1) * 20;
+        return base * getTotalMult();
+      }
+
+      function updateEconomyUI() {
+        document.getElementById('coin-display').textContent = '💰 ' + formatCoins(state.coins) + ' C';
+        document.getElementById('cps-display').textContent = '(+' + formatCoins(getCPS()) + '/초)';
+        document.getElementById('mult-display').textContent = 'x' + getTotalMult().toFixed(1);
+        document.getElementById('gen-cost-label').textContent = 'Lv.' + state.genLevel + ' • 비용 ' + formatCoins(state.genCost) + ' C';
+        document.getElementById('pet-cost-label').textContent = '보유 ' + state.petCount + ' • ' + formatCoins(state.petCost) + ' C';
+        document.getElementById('rebirth-display').textContent = '환생 ' + state.rebirths + '회';
+        document.getElementById('rebirth-cost-label').textContent = '필요: ' + formatCoins(state.rebirthCost) + ' C';
+
+        const pct = Math.min(100, Math.max(1, (state.coins / 100000000) * 100));
+        document.getElementById('goal-bar').style.width = pct + '%';
+
+        const rbBtn = document.getElementById('btn-rebirth');
+        rbBtn.classList.toggle('opacity-60', state.coins < state.rebirthCost);
+        document.getElementById('point-display').textContent = '🎟️ ' + formatCoins(state.activityPoints) + ' P';
+        document.getElementById('gift-count-label').textContent = '보유 쿠폰 ' + state.myCoupons.length + '장';
+        const modalBal = document.getElementById('modal-coin-balance');
+        if (modalBal) modalBal.textContent = formatCoins(state.activityPoints) + ' P';
+      }
+
+      function buildTycoonModule(level) {
+        const idx = level - 1;
+        const angle = -Math.PI * 0.75 + (idx % 6) * 0.45;
+        const radius = 11.5 + Math.floor(idx / 6) * 3.5;
+        const bx = Math.cos(angle) * radius;
+        const bz = Math.sin(angle) * radius;
+        const h = 1.6 + (level % 4) * 0.9;
+
+        const tower = new THREE.Group();
+        const body = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.9, 1.15, h, 8),
+          new THREE.MeshStandardMaterial({
+            color: level % 2 === 0 ? 0x10b981 : 0x0ea5e9,
+            roughness: 0.2,
+            metalness: 0.85
+          })
+        );
+        body.position.y = h / 2;
+        body.castShadow = true;
+        body.receiveShadow = true;
+
+        const beacon = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.45, 0),
+          new THREE.MeshStandardMaterial({
+            color: 0xfbbf24,
+            emissive: 0xf59e0b,
+            emissiveIntensity: 1.5,
+            roughness: 0.1
+          })
+        );
+        beacon.position.y = h + 0.7;
+        tower.add(body, beacon);
+        tower.position.set(bx, 0, bz);
+        scene.add(tower);
+        tycoonBuildings.push(tower);
+        floatingItems.push({ mesh: beacon, baseY: h + 0.7, speed: 2.2, rot: 1.3 });
+      }
+
+      function spawnPetCompanion() {
+        const roll = Math.random();
+        let tier = { name: '블루 드론', color: 0x38bdf8, bonus: 0.5, scale: 0.28 };
+        if (roll > 0.85) {
+          tier = { name: '전설 골드 스타', color: 0xfbbf24, bonus: 2.5, scale: 0.38 };
+        } else if (roll > 0.55) {
+          tier = { name: '희귀 퍼플 크리스탈', color: 0xa855f7, bonus: 1.2, scale: 0.33 };
+        }
+
+        const petMesh = new THREE.Mesh(
+          new THREE.OctahedronGeometry(tier.scale, 0),
+          new THREE.MeshStandardMaterial({
+            color: tier.color,
+            emissive: tier.color,
+            emissiveIntensity: 0.9,
+            roughness: 0.15,
+            metalness: 0.85
+          })
+        );
+        petMesh.castShadow = true;
+        petMesh.position.copy(player.pos).add(new THREE.Vector3(1.2, 1.8, 0));
+        scene.add(petMesh);
+        pets.push({ mesh: petMesh, index: pets.length });
+
+        state.petCount++;
+        state.petMult += tier.bonus;
+        state.petCost = Math.round(state.petCost * 2.1);
+        playTone(roll > 0.85 ? 980 : 720, 0.22, 'triangle', 0.09);
+        showToast('[' + tier.name + '] 획득! 수익 배수 +' + tier.bonus.toFixed(1) + 'x');
+        // --- Safe localStorage Auto-Save ---
+      const SAVE_KEY = 'novaverse_3d_save_v1';
+      function saveProgress() {
+        try {
+          const payload = {
+            coins: Math.floor(state.coins),
+            activityPoints: Math.floor(state.activityPoints),
+            genLevel: state.genLevel,
+            genCost: state.genCost,
+            petCount: state.petCount,
+            petCost: state.petCost,
+            petMult: state.petMult,
+            rebirths: state.rebirths,
+            rebirthCost: state.rebirthCost,
+            rebirthMult: state.rebirthMult,
+            myCoupons: state.myCoupons
+          };
+          localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+        } catch (e) {}
+      }
+
+      function loadProgress() {
+        try {
+          const raw = localStorage.getItem(SAVE_KEY);
+          if (!raw) return;
+          const d = JSON.parse(raw);
+          if (typeof d.coins === 'number') state.coins = d.coins;
+          if (typeof d.activityPoints === 'number') state.activityPoints = d.activityPoints;
+          if (typeof d.genLevel === 'number') {
+            state.genLevel = d.genLevel;
+            for (let i = 1; i <= Math.min(state.genLevel, 18); i++) buildTycoonModule(i);
+          }
+          if (typeof d.genCost === 'number') state.genCost = d.genCost;
+          if (typeof d.petCost === 'number') state.petCost = d.petCost;
+          if (typeof d.petMult === 'number') state.petMult = d.petMult;
+          if (typeof d.rebirths === 'number') {
+            state.rebirths = d.rebirths;
+            if (state.rebirths > 0) crownMesh.visible = true;
+          }
+          if (typeof d.rebirthCost === 'number') state.rebirthCost = d.rebirthCost;
+          if (typeof d.rebirthMult === 'number') state.rebirthMult = d.rebirthMult;
+          if (Array.isArray(d.myCoupons)) state.myCoupons = d.myCoupons;
+          if (typeof d.petCount === 'number' && d.petCount > 0) {
+            for (let p = 0; p < Math.min(d.petCount, 8); p++) {
+              const petMesh = new THREE.Mesh(
+                new THREE.OctahedronGeometry(0.32, 0),
+                new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 0.9, roughness: 0.15, metalness: 0.85 })
+              );
+              petMesh.castShadow = true;
+              scene.add(petMesh);
+              pets.push({ mesh: petMesh, index: p });
+            }
+            state.petCount = d.petCount;
+          }
+        } catch (e) {}
+      }
+
+      loadProgress();
+      updateEconomyUI();
+      setInterval(saveProgress, 3500);
+      }
+
+      document.getElementById('btn-buy-gen').addEventListener('click', function () {
+        ensureAudio();
+        if (state.coins < state.genCost) {
+          showToast('코인이 부족합니다! 오브를 모으거나 기다려 주세요');
+          playTone(220, 0.12, 'sawtooth', 0.05);
+          return;
+        }
+        state.coins -= state.genCost;
+        state.genLevel++;
+        state.genCost = Math.round(state.genCost * 2.35);
+        buildTycoonModule(state.genLevel);
+        spawnParticles(player.pos.clone().add(new THREE.Vector3(0, 1.4, 0)), 0x10b981, 16);
+        playTone(640, 0.18, 'triangle', 0.08);
+        showToast('수익기 Lv.' + state.genLevel + ' 건설 완료!');
+        updateEconomyUI();
+        saveProgress();
+      });
+
+      document.getElementById('btn-buy-pet').addEventListener('click', function () {
+        ensureAudio();
+        if (state.coins < state.petCost) {
+          showToast('펫 뽑기 비용(' + formatCoins(state.petCost) + ' C)이 부족합니다');
+          playTone(220, 0.12, 'sawtooth', 0.05);
+          return;
+        }
+        if (pets.length >= 8) {
+          showToast('최대 8마리까지 동반할 수 있습니다! 환생해 보세요');
+          return;
+        }
+        state.coins -= state.petCost;
+        spawnPetCompanion();
+      });
+
+      document.getElementById('btn-rebirth').addEventListener('click', function () {
+        ensureAudio();
+        if (state.coins < state.rebirthCost) {
+          showToast('환생하려면 ' + formatCoins(state.rebirthCost) + ' C가 필요합니다');
+          return;
+        }
+        state.rebirths++;
+        state.rebirthMult *= 3.0;
+        state.coins = 200;
+        state.genLevel = 0;
+        state.genCost = 50;
+        state.rebirthCost = Math.round(state.rebirthCost * 8);
+        tycoonBuildings.forEach(function (b) { scene.remove(b); });
+        tycoonBuildings.length = 0;
+        crownMesh.visible = true;
+        spawnParticles(player.pos.clone().add(new THREE.Vector3(0, 1.8, 0)), 0xfbbf24, 28);
+        playTone(880, 0.3, 'triangle', 0.1);
+        showToast('👑 환생 ' + state.rebirths + '회 달성! 영구 수익 3배 & 왕관 장착!');
+        updateEconomyUI();
+        saveProgress();
+      });
+
+      // --- Gifticon Shop Logic ---
+      const giftCatalog = [
+        { id: 'coffee', icon: '☕', name: '아이스 아메리카노 교환권', brand: '메가/컴포즈급', cost: 1000 },
+        { id: 'cvs', icon: '🏪', name: '편의점 모바일 금액권 5천원', brand: 'CU / GS25', cost: 2500 },
+        { id: 'chicken', icon: '🍗', name: '후라이드 치킨 + 콜라 세트', brand: '인기 치킨 브랜드', cost: 8000 },
+        { id: 'voucher', icon: '🎮', name: '모바일 문화상품권 3만원', brand: '온라인 전용', cost: 15000 }
+      ];
+
+      document.getElementById('btn-mission-p').addEventListener('click', function () {
+        ensureAudio();
+        state.activityPoints += 500;
+        playTone(660, 0.16, 'sine', 0.08);
+        showToast('출석·미션 완료! +500 P 적립되었습니다');
+        updateEconomyUI();
+      });
+
+      function genPinCode() {
+        const seg = function () { return Math.floor(1000 + Math.random() * 9000); };
+        return 'NV-' + seg() + '-' + seg();
+      }
+
+      function renderGiftModal() {
+        document.getElementById('modal-coin-balance').textContent = formatCoins(state.activityPoints) + ' P';
+        document.getElementById('inv-tab-count').textContent = state.myCoupons.length;
+
+        const buyBox = document.getElementById('gift-list-buy');
+        const invBox = document.getElementById('gift-list-inv');
+        buyBox.classList.toggle('hidden', state.giftTab !== 'buy');
+        invBox.classList.toggle('hidden', state.giftTab !== 'inv');
+        document.getElementById('tab-gift-buy').classList.toggle('active', state.giftTab === 'buy');
+        document.getElementById('tab-gift-inv').classList.toggle('active', state.giftTab === 'inv');
+
+        buyBox.innerHTML = '';
+        giftCatalog.forEach(function (item) {
+          const canBuy = state.activityPoints >= item.cost;
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between p-2.5 rounded-2xl bg-white/5 border border-white/10';
+          row.innerHTML =
+            '<div class="flex items-center gap-2.5">' +
+              '<div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-lg">' + item.icon + '</div>' +
+              '<div>' +
+                '<div class="text-xs font-bold text-white">' + item.name + '</div>' +
+                '<div class="text-[10px] text-slate-400">' + item.brand + ' • <span class="text-pink-300 font-semibold">' + formatCoins(item.cost) + ' P</span></div>' +
+              '</div>' +
+            '</div>';
+          const btn = document.createElement('button');
+          btn.className = 'hud-btn px-3 py-1.5 rounded-xl text-[11px] font-bold ' + (canBuy ? 'bg-pink-500/80 text-white' : 'bg-white/5 text-slate-400 opacity-60');
+          btn.textContent = '교환';
+          btn.addEventListener('click', function () {
+            ensureAudio();
+            if (state.activityPoints < item.cost) {
+              showToast('활동 포인트가 부족합니다! (' + formatCoins(item.cost) + ' P 필요)');
+              playTone(220, 0.12, 'sawtooth', 0.05);
+              return;
+            }
+            state.activityPoints -= item.cost;
+            state.myCoupons.unshift({
+              uid: Date.now() + Math.random(),
+              icon: item.icon,
+              name: item.name,
+              pin: genPinCode(),
+              used: false
+            });
+            playTone(820, 0.2, 'triangle', 0.09);
+            showToast('[' + item.name + '] 교환 완료! 쿠폰함을 확인하세요');
+            updateEconomyUI();
+            renderGiftModal();
+          });
+          row.appendChild(btn);
+          buyBox.appendChild(row);
+        });
+
+        invBox.innerHTML = '';
+        if (state.myCoupons.length === 0) {
+          invBox.innerHTML = '<div class="text-center text-xs text-slate-400 py-8">아직 교환한 기프티콘이 없습니다.</div>';
+        } else {
+          state.myCoupons.forEach(function (cp) {
+            const row = document.createElement('div');
+            row.className = 'flex items-center justify-between p-2.5 rounded-2xl bg-white/5 border border-white/10 ' + (cp.used ? 'opacity-50' : '');
+            row.innerHTML =
+              '<div class="flex items-center gap-2.5">' +
+                '<div class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-base">' + cp.icon + '</div>' +
+                '<div>' +
+                  '<div class="text-xs font-bold text-white">' + cp.name + '</div>' +
+                  '<div class="text-[11px] font-mono text-sky-300 mt-0.5">' + cp.pin + '</div>' +
+                '</div>' +
+              '</div>';
+            const useBtn = document.createElement('button');
+            useBtn.className = 'hud-btn px-2.5 py-1 rounded-xl text-[10px] font-semibold border ' + (cp.used ? 'border-slate-600 text-slate-400' : 'border-emerald-400/50 text-emerald-300 bg-emerald-500/15');
+            useBtn.textContent = cp.used ? '사용됨' : '사용처리';
+            useBtn.addEventListener('click', function () {
+              cp.used = !cp.used;
+              renderGiftModal();
+            });
+            row.appendChild(useBtn);
+            invBox.appendChild(row);
+          });
+        }
+      }
+
+      const giftModal = document.getElementById('gift-modal');
+      document.getElementById('btn-gift-shop').addEventListener('click', function () {
+        giftModal.classList.remove('hidden');
+        giftModal.classList.add('flex');
+        renderGiftModal();
+      });
+      document.getElementById('btn-close-gift').addEventListener('click', function () {
+        giftModal.classList.add('hidden');
+        giftModal.classList.remove('flex');
+      });
+      document.getElementById('tab-gift-buy').addEventListener('click', function () {
+        state.giftTab = 'buy';
+        renderGiftModal();
+      });
+      document.getElementById('tab-gift-inv').addEventListener('click', function () {
+        state.giftTab = 'inv';
+        renderGiftModal();
+      });
+
+      updateEconomyUI();
+
+      // --- 4D-style Interactive Object Spawner ---
+      function getSpawnPos() {
+        const forward = new THREE.Vector3(-Math.sin(player.yaw), 0, -Math.cos(player.yaw));
+        return player.pos.clone().add(forward.multiplyScalar(3.2));
+      }
+
+      function spawnHoverCar() {
+        const pos = getSpawnPos();
+        const car = new THREE.Group();
+        const chassis = new THREE.Mesh(
+          new THREE.BoxGeometry(1.8, 0.52, 3.2),
+          new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.18, metalness: 0.75 })
+        );
+        chassis.position.y = 0.55;
+        chassis.castShadow = true;
+
+        const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.45, 1.5), glassMat);
+        cabin.position.set(0, 0.98, 0.1);
+        cabin.castShadow = true;
+
+        const wheelGeo = new THREE.CylinderGeometry(0.35, 0.35, 0.25, 20);
+        const wheelMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.6, metalness: 0.3 });
+        const wheelOffsets = [
+          [-0.95, 0.35, -1.0],
+          [0.95, 0.35, -1.0],
+          [-0.95, 0.35, 1.0],
+          [0.95, 0.35, 1.0]
+        ];
+        wheelOffsets.forEach(function (o) {
+          const w = new THREE.Mesh(wheelGeo, wheelMat);
+          w.rotation.z = Math.PI / 2;
+          w.position.set(o[0], o[1], o[2]);
+          w.castShadow = true;
+          car.add(w);
+        });
+
+        const headlightL = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 12), rimMat);
+        headlightL.position.set(-0.55, 0.58, -1.6);
+        const headlightR = headlightL.clone();
+        headlightR.position.x = 0.55;
+
+        car.add(chassis, cabin, headlightL, headlightR);
+        car.position.set(pos.x, 0, pos.z);
+        car.rotation.y = player.yaw;
+        scene.add(car);
+        dynamicObjects.push({ mesh: car, type: 'hover', baseY: 0 });
+        playTone(520, 0.16, 'triangle', 0.08);
+        showToast('호버카 소환 완료');
+      }
+
+      function spawnBounce() {
+        const pos = getSpawnPos();
+        const pad = addBouncePad(pos.x, pos.z);
+        dynamicObjects.push({ mesh: pad, type: 'bounce', baseY: 0.14 });
+        playTone(660, 0.18, 'sine', 0.08);
+        showToast('바운스 패드 소환 완료 (밟으면 점프)');
+      }
+
+      function spawnCrystal() {
+        const pos = getSpawnPos();
+        const cube = new THREE.Mesh(
+          new THREE.BoxGeometry(1.1, 1.1, 1.1),
+          new THREE.MeshStandardMaterial({
+            color: 0x38bdf8,
+            emissive: 0x0284c7,
+            emissiveIntensity: 0.85,
+            roughness: 0.12,
+            metalness: 0.85
+          })
+        );
+        cube.position.set(pos.x, 1.1, pos.z);
+        cube.castShadow = true;
+        scene.add(cube);
+        dynamicObjects.push({ mesh: cube, type: 'spin', baseY: 1.1 });
+        playTone(780, 0.15, 'sine', 0.07);
+        showToast('네온 큐브 소환 완료');
+      }
+
+      function clearSpawns() {
+        if (state.drivingCar) {
+          state.drivingCar = null;
+          state.carSpeed = 0;
+          avatarGroup.visible = true;
+        }
+        dynamicObjects.forEach(function (item) {
+          scene.remove(item.mesh);
+          if (item.type === 'bounce') {
+            const idx = bouncePads.findIndex(function (b) { return b.mesh === item.mesh; });
+            if (idx !== -1) bouncePads.splice(idx, 1);
+          }
+        });
+        dynamicObjects.length = 0;
+        playTone(280, 0.14, 'sine', 0.06);
+        showToast('소환된 소품을 정리했습니다');
+      }
+
+      // --- Input Listeners (360 Orbit Camera + Keyboard + Touch) ---
+      const domEl = renderer.domElement;
+
+      domEl.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+      domEl.addEventListener('pointerdown', function (e) {
+        ensureAudio();
+        if (e.pointerType === 'mouse' || !state.joyActive) {
+          state.isDragging = true;
+          state.lastPointerX = e.clientX;
+          state.lastPointerY = e.clientY;
+        }
+      });
+
+      window.addEventListener('pointermove', function (e) {
+        if (!state.isDragging) return;
+        const dx = e.clientX - state.lastPointerX;
+        const dy = e.clientY - state.lastPointerY;
+        state.lastPointerX = e.clientX;
+        state.lastPointerY = e.clientY;
+
+        state.targetCamYaw -= dx * 0.0065;
+        state.targetCamPitch = Math.max(-0.25, Math.min(1.25, state.targetCamPitch + dy * 0.0055));
+      });
+
+      window.addEventListener('pointerup', function () {
+        state.isDragging = false;
+      });
+
+      domEl.addEventListener('wheel', function (e) {
+        e.preventDefault();
+        state.targetCamDist = Math.max(0.6, Math.min(18, state.targetCamDist + e.deltaY * 0.008));
+      }, { passive: false });
+
+      const chatInput = document.getElementById('chat-input');
+      const blockedWords = ['시발', '씨발', '병신', '개새끼', 'fuck', 'shit'];
+      function sanitizeChat(raw) {
+        let out = raw;
+        blockedWords.forEach(function (w) {
+          const re = new RegExp(w, 'gi');
+          out = out.replace(re, '***');
+        });
+        return out;
+      }
+      function sendChat() {
+        const raw = chatInput.value.trim();
+        if (!raw) return;
+        const txt = sanitizeChat(raw);
+        state.bubbleText = txt;
+        state.bubbleUntil = performance.now() + 4500;
+        chatInput.value = '';
+        chatInput.blur();
+        playTone(620, 0.1, 'sine', 0.05);
+      }
+      document.getElementById('btn-chat-send').addEventListener('click', sendChat);
+      chatInput.addEventListener('keydown', function (e) {
+        e.stopPropagation();
+        if (e.key === 'Enter') sendChat();
+      });
+
+      const avatarPalettes = [
+        { name: '스카이 블루', color: 0x0ea5e9, emissive: 0x0284c7 },
+        { name: '네온 로즈', color: 0xf43f5e, emissive: 0xe11d48 },
+        { name: '에메랄드', color: 0x10b981, emissive: 0x059669 },
+        { name: '골드 앰버', color: 0xf59e0b, emissive: 0xd97706 }
+      ];
+      document.getElementById('btn-avatar-color').addEventListener('click', function () {
+        state.avatarColorIdx = (state.avatarColorIdx + 1) % avatarPalettes.length;
+        const p = avatarPalettes[state.avatarColorIdx];
+        accentSuitMat.color.setHex(p.color);
+        accentSuitMat.emissive.setHex(p.emissive);
+        playTone(540, 0.12, 'triangle', 0.06);
+        showToast('아바타 컬러: ' + p.name);
+      });
+
+      function toggleDrive() {
+        if (state.drivingCar) {
+          player.pos.set(state.drivingCar.position.x + 1.8, 0.2, state.drivingCar.position.z);
+          state.drivingCar = null;
+          state.carSpeed = 0;
+          avatarGroup.visible = true;
+          playTone(320, 0.14, 'sine', 0.07);
+          showToast('호버카에서 내렸습니다');
+          return;
+        }
+        let nearest = null;
+        let bestDist = 3.8;
+        dynamicObjects.forEach(function (obj) {
+          if (obj.type === 'hover') {
+            const d = Math.hypot(player.pos.x - obj.mesh.position.x, player.pos.z - obj.mesh.position.z);
+            if (d < bestDist) {
+              bestDist = d;
+              nearest = obj.mesh;
+            }
+          }
+        });
+        if (nearest) {
+          state.drivingCar = nearest;
+          state.carSpeed = 0;
+          playTone(560, 0.18, 'triangle', 0.08);
+          showToast('호버카 탑승! WASD/조이스틱으로 주행하세요');
+        }
+      }
+      document.getElementById('btn-drive-toggle').addEventListener('click', toggleDrive);
+
+      window.addEventListener('keydown', function (e) {
+        if (document.activeElement === chatInput) return;
+        const code = e.code;
+        keys[code] = true;
+        if (code === 'KeyF') {
+          toggleDrive();
+        }
+        if (code === 'Space' && player.onGround && !state.drivingCar) {
+          player.vel.y = 8.4;
+          player.onGround = false;
+          playTone(380, 0.14, 'sine', 0.07);
+        }
+        if (code === 'ShiftLeft' || code === 'ShiftRight') {
+          state.sprinting = true;
+          document.getElementById('btn-sprint').classList.add('active');
+        }
+      });
+
+      window.addEventListener('keyup', function (e) {
+        const code = e.code;
+        keys[code] = false;
+        if (code === 'ShiftLeft' || code === 'ShiftRight') {
+          state.sprinting = false;
+          document.getElementById('btn-sprint').classList.remove('active');
+        }
+      });
+
+      // Virtual Joystick (Touch & Pointer)
+      const joyZone = document.getElementById('joystick-zone');
+      const joyKnob = document.getElementById('joystick-knob');
+      let joyPointerId = null;
+
+      function updateJoystick(clientX, clientY) {
+        const rect = joyZone.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const maxR = rect.width / 2 - 20;
+        let dx = clientX - cx;
+        let dy = clientY - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist > maxR) {
+          dx = (dx / dist) * maxR;
+          dy = (dy / dist) * maxR;
+        }
+        joyKnob.style.transform = 'translate(calc(-50% + ' + dx + 'px), calc(-50% + ' + dy + 'px))';
+        state.joyX = dx / maxR;
+        state.joyY = dy / maxR;
+      }
+
+      joyZone.addEventListener('pointerdown', function (e) {
+        e.stopPropagation();
+        ensureAudio();
+        joyPointerId = e.pointerId;
+        state.joyActive = true;
+        joyZone.setPointerCapture(e.pointerId);
+        updateJoystick(e.clientX, e.clientY);
+      });
+
+      joyZone.addEventListener('pointermove', function (e) {
+        if (!state.joyActive || e.pointerId !== joyPointerId) return;
+        e.stopPropagation();
+        updateJoystick(e.clientX, e.clientY);
+      });
+
+      function resetJoystick(e) {
+        if (e.pointerId !== joyPointerId) return;
+        state.joyActive = false;
+        joyPointerId = null;
+        state.joyX = 0;
+        state.joyY = 0;
+        joyKnob.style.transform = 'translate(-50%, -50%)';
+      }
+      joyZone.addEventListener('pointerup', resetJoystick);
+      joyZone.addEventListener('pointercancel', resetJoystick);
+
+      // HUD Button Bindings
+      document.getElementById('btn-env-day').addEventListener('click', function () { setEnvironment('day'); });
+      document.getElementById('btn-env-sunset').addEventListener('click', function () { setEnvironment('sunset'); });
+      document.getElementById('btn-env-night').addEventListener('click', function () { setEnvironment('night'); });
+
+      document.getElementById('btn-quality').addEventListener('click', function () {
+        state.ultraQuality = !state.ultraQuality;
+        this.classList.toggle('active', state.ultraQuality);
+        this.textContent = state.ultraQuality ? '초고화질' : '균형모드';
+        renderer.setPixelRatio(state.ultraQuality ? Math.min(window.devicePixelRatio || 1, 2) : 1);
+        sunLight.shadow.mapSize.set(state.ultraQuality ? 2048 : 1024, state.ultraQuality ? 2048 : 1024);
+        if (sunLight.shadow.map) {
+          sunLight.shadow.map.dispose();
+          sunLight.shadow.map = null;
+        }
+        showToast(state.ultraQuality ? '초고화질 렌더링 활성화' : '균형 모드(절전) 활성화');
+      });
+
+      document.getElementById('btn-shiftlock').addEventListener('click', function () {
+        state.shiftLock = !state.shiftLock;
+        this.classList.toggle('active', state.shiftLock);
+        showToast(state.shiftLock ? '시점 고정(Shift-Lock) 켜짐' : '시점 고정 꺼짐');
+      });
+
+      document.getElementById('btn-reset-cam').addEventListener('click', function () {
+        player.pos.set(0, 0, 5);
+        player.vel.set(0, 0, 0);
+        player.yaw = 0;
+        state.targetCamYaw = 0;
+        state.targetCamPitch = 0.38;
+        state.targetCamDist = 7.5;
+        showToast('카메라와 캐릭터 위치 초기화');
+      });
+
+      document.getElementById('btn-sound').addEventListener('click', function () {
+        state.soundEnabled = !state.soundEnabled;
+        this.textContent = state.soundEnabled ? '🔊' : '🔇';
+        this.classList.toggle('active', state.soundEnabled);
+        if (state.soundEnabled) playTone(580, 0.12, 'sine', 0.07);
+      });
+
+      document.getElementById('btn-sprint').addEventListener('click', function () {
+        state.sprinting = !state.sprinting;
+        this.classList.toggle('active', state.sprinting);
+      });
+
+      document.getElementById('btn-jump').addEventListener('click', function () {
+        ensureAudio();
+        if (player.onGround) {
+          player.vel.y = 8.4;
+          player.onGround = false;
+          playTone(380, 0.14, 'sine', 0.07);
+        }
+      });
+
+      document.getElementById('btn-spawn-car').addEventListener('click', spawnHoverCar);
+      document.getElementById('btn-spawn-bounce').addEventListener('click', spawnBounce);
+      document.getElementById('btn-spawn-crystal').addEventListener('click', spawnCrystal);
+      document.getElementById('btn-clear-spawns').addEventListener('click', clearSpawns);
+
+      // --- Resize Handler ---
+      window.addEventListener('resize', function () {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      // --- Main Simulation & Render Loop ---
+      let lastTime = performance.now();
+      let fpsFrames = 0;
+      let fpsLast = performance.now();
+      const fpsEl = document.getElementById('fps-counter');
+      const camLabelEl = document.getElementById('cam-mode-label');
+
+      function animate(now) {
+        requestAnimationFrame(animate);
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        // FPS Counter
+        fpsFrames++;
+        if (now - fpsLast >= 500) {
+          const fps = Math.round((fpsFrames * 1000) / (now - fpsLast));
+          fpsEl.textContent = fps + ' FPS';
+          fpsFrames = 0;
+          fpsLast = now;
+        }
+
+        // Smooth Orbit Camera Damping
+        state.camYaw += (state.targetCamYaw - state.camYaw) * 0.18;
+        state.camPitch += (state.targetCamPitch - state.camPitch) * 0.18;
+        state.camDist += (state.targetCamDist - state.camDist) * 0.18;
+
+        // Movement Input relative to Camera Yaw
+        let moveX = state.joyX;
+        let moveZ = state.joyY;
+        if (keys['KeyW'] || keys['ArrowUp']) moveZ -= 1;
+        if (keys['KeyS'] || keys['ArrowDown']) moveZ += 1;
+        if (keys['KeyA'] || keys['ArrowLeft']) moveX -= 1;
+        if (keys['KeyD'] || keys['ArrowRight']) moveX += 1;
+
+        const inputLen = Math.hypot(moveX, moveZ);
+        let isMoving = false;
+        const speed = state.sprinting ? 10.5 : 6.0;
+
+        if (state.drivingCar) {
+          // Car Driving Physics
+          const accel = -moveZ * 22;
+          state.carSpeed += accel * dt;
+          state.carSpeed *= Math.pow(0.25, dt);
+          state.carSpeed = Math.max(-12, Math.min(20, state.carSpeed));
+          if (Math.abs(moveX) > 0.05 && Math.abs(state.carSpeed) > 0.3) {
+            state.drivingCar.rotation.y -= moveX * 2.4 * dt * (state.carSpeed >= 0 ? 1 : -1);
+          }
+          const carFwdX = -Math.sin(state.drivingCar.rotation.y);
+          const carFwdZ = -Math.cos(state.drivingCar.rotation.y);
+          state.drivingCar.position.x += carFwdX * state.carSpeed * dt;
+          state.drivingCar.position.z += carFwdZ * state.carSpeed * dt;
+          const cr = Math.hypot(state.drivingCar.position.x, state.drivingCar.position.z);
+          if (cr > 44.5) {
+            state.drivingCar.position.x = (state.drivingCar.position.x / cr) * 44.5;
+            state.drivingCar.position.z = (state.drivingCar.position.z / cr) * 44.5;
+          }
+          player.pos.copy(state.drivingCar.position);
+          player.pos.y = 0.6;
+          player.yaw = state.drivingCar.rotation.y;
+        } else {
+          if (inputLen > 0.05) {
+            isMoving = true;
+            const nx = moveX / Math.max(1, inputLen);
+            const nz = moveZ / Math.max(1, inputLen);
+            const cosY = Math.cos(state.camYaw);
+            const sinY = Math.sin(state.camYaw);
+            const worldX = nx * cosY + nz * sinY;
+            const worldZ = -nx * sinY + nz * cosY;
+
+            player.pos.x += worldX * speed * dt;
+            player.pos.z += worldZ * speed * dt;
+
+            if (!state.shiftLock) {
+              const targetYaw = Math.atan2(-worldX, -worldZ);
+              let diff = targetYaw - player.yaw;
+              while (diff > Math.PI) diff -= Math.PI * 2;
+              while (diff < -Math.PI) diff += Math.PI * 2;
+              player.yaw += diff * 0.2;
+            }
+          }
+
+          if (state.shiftLock) {
+            player.yaw = state.camYaw;
+          }
+
+          // Gravity & Floor / Platform / Obby Height Check
+          player.vel.y -= 21 * dt;
+          player.pos.y += player.vel.y * dt;
+
+          let groundY = 0;
+          if (player.pos.x > 6.5 && player.pos.x < 15.5 && player.pos.z > 1.5 && player.pos.z < 10.5 && player.pos.y >= 2.1) {
+            groundY = 2.45;
+          }
+          if (player.pos.x > 9.25 && player.pos.x < 12.75 && player.pos.z >= -5.5 && player.pos.z <= 2.5) {
+            const t = (player.pos.z - (-5.5)) / 8.0;
+            const rampH = Math.max(0, t * 2.45);
+            if (player.pos.y >= rampH - 0.5) {
+              groundY = Math.max(groundY, rampH);
+            }
+          }
+          parkourPlatforms.forEach(function (pk) {
+            if (player.pos.x > pk.minX && player.pos.x < pk.maxX && player.pos.z > pk.minZ && player.pos.z < pk.maxZ && player.pos.y >= pk.topY - 0.45) {
+              groundY = Math.max(groundY, pk.topY);
+            }
+          });
+
+          if (player.pos.y <= groundY) {
+            player.pos.y = groundY;
+            player.vel.y = 0;
+            player.onGround = true;
+          } else {
+            player.onGround = false;
+          }
+        }
+
+        // Bounce Pads
+        bouncePads.forEach(function (pad) {
+          const d = Math.hypot(player.pos.x - pad.x, player.pos.z - pad.z);
+          if (d < pad.radius && player.pos.y < 0.6) {
+            player.vel.y = 14.5;
+            player.onGround = false;
+            playTone(680, 0.22, 'triangle', 0.09);
+          }
+        });
+
+        // Colliders & Plaza Boundary
+        const boundary = 46.5;
+        const rFromCenter = Math.hypot(player.pos.x, player.pos.z);
+        if (rFromCenter > boundary) {
+          player.pos.x = (player.pos.x / rFromCenter) * boundary;
+          player.pos.z = (player.pos.z / rFromCenter) * boundary;
+        }
+        colliders.forEach(function (c) {
+          if (player.pos.y < c.height) {
+            const dx = player.pos.x - c.x;
+            const dz = player.pos.z - c.z;
+            const dist = Math.hypot(dx, dz);
+            const minD = c.radius + 0.45;
+            if (dist < minD && dist > 0.0001) {
+              player.pos.x = c.x + (dx / dist) * minD;
+              player.pos.z = c.z + (dz / dist) * minD;
+            }
+          }
+        });
+
+        // Update Avatar Pose & Limb Animation
+        avatarGroup.position.copy(player.pos);
+        avatarGroup.rotation.y = player.yaw;
+
+        if (isMoving && player.onGround) {
+          player.walkCycle += dt * (state.sprinting ? 14 : 9);
+          const swing = Math.sin(player.walkCycle) * 0.65;
+          leftArm.rotation.x = swing;
+          rightArm.rotation.x = -swing;
+          leftLeg.rotation.x = -swing;
+          rightLeg.rotation.x = swing;
+          torso.position.y = 1.25 + Math.abs(Math.cos(player.walkCycle)) * 0.05;
+        } else if (!player.onGround) {
+          leftArm.rotation.x = -0.5;
+          rightArm.rotation.x = -0.5;
+          leftLeg.rotation.x = 0.25;
+          rightLeg.rotation.x = -0.25;
+        } else {
+          leftArm.rotation.x *= 0.85;
+          rightArm.rotation.x *= 0.85;
+          leftLeg.rotation.x *= 0.85;
+          rightLeg.rotation.x *= 0.85;
+          torso.position.y = 1.25 + Math.sin(now * 0.003) * 0.015;
+        }
+
+        // First-person vs Third-person vs Driving visibility
+        const isFirstPerson = state.camDist < 1.1;
+        avatarGroup.visible = !isFirstPerson && !state.drivingCar;
+        camLabelEl.textContent = state.drivingCar ? '호버카 주행' : (isFirstPerson ? '1인칭 시점' : '3인칭 360°');
+
+        // Vehicle Proximity Prompt
+        const promptEl = document.getElementById('vehicle-prompt');
+        const driveBtn = document.getElementById('btn-drive-toggle');
+        if (state.drivingCar) {
+          promptEl.classList.remove('hidden');
+          driveBtn.textContent = '🚗 내리기 (F)';
+        } else {
+          let nearCar = false;
+          dynamicObjects.forEach(function (obj) {
+            if (obj.type === 'hover' && Math.hypot(player.pos.x - obj.mesh.position.x, player.pos.z - obj.mesh.position.z) < 3.8) {
+              nearCar = true;
+            }
+          });
+          promptEl.classList.toggle('hidden', !nearCar);
+          if (nearCar) driveBtn.textContent = '🚗 탑승하기 (F)';
+        }
+
+        // Passive Tycoon CPS Income
+        const cps = getCPS();
+        if (cps > 0) {
+          state.coins += cps * dt;
+        }
+        if (fpsFrames % 10 === 0) {
+          updateEconomyUI();
+        }
+
+        // 3D Particles Update
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const pt = particles[i];
+          pt.life -= dt;
+          if (pt.life <= 0) {
+            scene.remove(pt.mesh);
+            particles.splice(i, 1);
+            continue;
+          }
+          pt.vy -= 14 * dt;
+          pt.mesh.position.x += pt.vx * dt;
+          pt.mesh.position.y += pt.vy * dt;
+          pt.mesh.position.z += pt.vz * dt;
+          pt.mesh.scale.setScalar(Math.max(0.1, pt.life * 1.3));
+        }
+
+        // Autonomous AI NPCs & Proximity Speech Bubble
+        let closestNpc = null;
+        let closestNpcDist = 5.5;
+        npcs.forEach(function (npc) {
+          const dx = npc.targetX - npc.mesh.position.x;
+          const dz = npc.targetZ - npc.mesh.position.z;
+          const dist = Math.hypot(dx, dz);
+          if (dist < 0.6) {
+            npc.waitTimer += dt;
+            npc.legL.rotation.x *= 0.85;
+            npc.legR.rotation.x *= 0.85;
+            if (npc.waitTimer > 2.2) {
+              npc.waitTimer = 0;
+              const ang = Math.random() * Math.PI * 2;
+              const rad = 4 + Math.random() * 11;
+              npc.targetX = Math.cos(ang) * rad;
+              npc.targetZ = Math.sin(ang) * rad;
+            }
+          } else {
+            const spd = 2.6;
+            npc.mesh.position.x += (dx / dist) * spd * dt;
+            npc.mesh.position.z += (dz / dist) * spd * dt;
+            npc.mesh.rotation.y = Math.atan2(-dx, -dz);
+            npc.cycle += dt * 7;
+            const sw = Math.sin(npc.cycle) * 0.5;
+            npc.legL.rotation.x = sw;
+            npc.legR.rotation.x = -sw;
+          }
+          const dToPlayer = Math.hypot(player.pos.x - npc.mesh.position.x, player.pos.z - npc.mesh.position.z);
+          if (dToPlayer < closestNpcDist) {
+            closestNpcDist = dToPlayer;
+            closestNpc = npc;
+          }
+        });
+
+        const npcBubbleEl = document.getElementById('npc-bubble');
+        if (closestNpc) {
+          const nPos = closestNpc.mesh.position.clone().add(new THREE.Vector3(0, 2.55, 0));
+          nPos.project(camera);
+          if (nPos.z < 1) {
+            npcBubbleEl.style.left = ((nPos.x * 0.5 + 0.5) * window.innerWidth) + 'px';
+            npcBubbleEl.style.top = ((-nPos.y * 0.5 + 0.5) * window.innerHeight) + 'px';
+            npcBubbleEl.querySelector('div').textContent = closestNpc.line;
+            npcBubbleEl.style.opacity = '1';
+          } else {
+            npcBubbleEl.style.opacity = '0';
+          }
+        } else {
+          npcBubbleEl.style.opacity = '0';
+        }
+
+        // Pet Companions Orbiting Player
+        pets.forEach(function (p) {
+          const ang = now * 0.0018 + p.index * ((Math.PI * 2) / Math.max(1, pets.length));
+          const tx = player.pos.x + Math.cos(ang) * 1.45;
+          const tz = player.pos.z + Math.sin(ang) * 1.45;
+          const ty = player.pos.y + 1.75 + Math.sin(now * 0.004 + p.index) * 0.2;
+          p.mesh.position.x += (tx - p.mesh.position.x) * 0.12;
+          p.mesh.position.y += (ty - p.mesh.position.y) * 0.12;
+          p.mesh.position.z += (tz - p.mesh.position.z) * 0.12;
+          p.mesh.rotation.y += dt * 2.5;
+        });
+
+        // Collectible Orbs Animation, Coin Reward & Auto-Refill
+        energyOrbs.forEach(function (orb) {
+          if (orb.collected) return;
+          orb.mesh.rotation.y += dt * 2.2;
+          orb.mesh.position.y = orb.baseY + Math.sin(now * 0.004) * 0.2;
+          const dist = Math.hypot(player.pos.x - orb.mesh.position.x, (player.pos.y + 1.0) - orb.mesh.position.y, player.pos.z - orb.mesh.position.z);
+          if (dist < 1.55) {
+            orb.collected = true;
+            orb.mesh.visible = false;
+            state.orbsCollected++;
+            const reward = Math.round(75 * getTotalMult());
+            state.coins += reward;
+            document.getElementById('orb-counter').textContent = '⚡ ' + state.orbsCollected + '/8';
+            spawnParticles(orb.mesh.position.clone(), 0xfbbf24, 14);
+            playTone(880, 0.2, 'sine', 0.09);
+            if (state.orbsCollected === 8) {
+              const clearBonus = Math.round(500 * getTotalMult());
+              state.coins += clearBonus;
+              showToast('8/8 완주 보너스 +' + formatCoins(clearBonus) + ' C! 오브가 곧 리필됩니다');
+              setTimeout(function () {
+                state.orbsCollected = 0;
+                energyOrbs.forEach(function (o) { o.collected = false; o.mesh.visible = true; });
+                document.getElementById('orb-counter').textContent = '⚡ 0/8';
+              }, 4000);
+            } else {
+              showToast('오브 획득! +' + formatCoins(reward) + ' C');
+            }
+            updateEconomyUI();
+          }
+        });
+
+        // 3D Speech Bubble Projection
+        const bubbleEl = document.getElementById('speech-bubble');
+        if (state.bubbleText && now < state.bubbleUntil) {
+          const headPos = new THREE.Vector3(player.pos.x, player.pos.y + 2.65, player.pos.z);
+          headPos.project(camera);
+          if (headPos.z < 1) {
+            const sx = (headPos.x * 0.5 + 0.5) * window.innerWidth;
+            const sy = (-headPos.y * 0.5 + 0.5) * window.innerHeight;
+            bubbleEl.style.left = sx + 'px';
+            bubbleEl.style.top = sy + 'px';
+            bubbleEl.querySelector('div').textContent = state.bubbleText;
+            bubbleEl.style.opacity = '1';
+          } else {
+            bubbleEl.style.opacity = '0';
+          }
+        } else {
+          bubbleEl.style.opacity = '0';
+        }
+
+        // Compute 360° Orbit Camera Position with Floor Collision Clamp
+        const pivot = new THREE.Vector3(player.pos.x, player.pos.y + 1.85, player.pos.z);
+        const horiz = Math.cos(state.camPitch) * state.camDist;
+        const vert = Math.sin(state.camPitch) * state.camDist;
+        const camX = pivot.x + Math.sin(state.camYaw) * horiz;
+        const camZ = pivot.z + Math.cos(state.camYaw) * horiz;
+        const camY = Math.max(0.35, pivot.y + vert);
+
+        camera.position.set(camX, camY, camZ);
+        camera.lookAt(pivot);
+
+        // Animate Floating Monument & Spawned Objects
+        floatingItems.forEach(function (item) {
+          item.mesh.position.y = item.baseY + Math.sin(now * 0.001 * item.speed) * 0.22;
+          item.mesh.rotation.y += dt * item.rot;
+          if (item.tilt) {
+            item.mesh.rotation.x = Math.PI / 2.6 + Math.sin(now * 0.001) * 0.2;
+          }
+        });
+        dynamicObjects.forEach(function (obj) {
+          if (obj.type === 'hover') {
+            obj.mesh.position.y = obj.baseY + Math.sin(now * 0.003) * 0.08;
+          } else if (obj.type === 'spin') {
+            obj.mesh.rotation.y += dt * 1.2;
+            obj.mesh.rotation.x += dt * 0.5;
+            obj.mesh.position.y = obj.baseY + Math.sin(now * 0.0025) * 0.18;
+          }
+        });
+
+        renderer.render(scene, camera);
+      }
+
+      window.onload = function () {
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+</body>
+</html>
