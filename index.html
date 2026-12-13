@@ -6,6 +6,7 @@
   <title>NOVAVERSE 3D — 초고화질 웹 메타버스 프로토타입</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
     html, body {
@@ -69,58 +70,77 @@
       top: 50%;
       transform: translate(-50%, -50%);
       border-radius: 9999px;
-      background: linear-gradient(135deg, #38bdf8, #6366f1);
-      box-shadow: 0 4px 16px rgba(56, 189, 248, 0.45);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.72), rgba(99, 102, 241, 0.72));
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 4px 18px rgba(56, 189, 248, 0.35);
       pointer-events: none;
+    }
+    .frosted-pill {
+      background: linear-gradient(135deg, rgba(30, 64, 175, 0.28), rgba(15, 23, 42, 0.42));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(186, 230, 253, 0.24);
+      box-shadow: 0 4px 20px rgba(56, 189, 248, 0.18), inset 0 1px 1px rgba(255, 255, 255, 0.2);
+    }
+    .frosted-circle {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.26), rgba(30, 58, 138, 0.36));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(186, 230, 253, 0.28);
+      box-shadow: 0 4px 18px rgba(56, 189, 248, 0.22), inset 0 1px 1px rgba(255, 255, 255, 0.22);
+    }
+    .frosted-icon {
+      color: rgba(224, 242, 254, 0.9);
+      filter: drop-shadow(0 1px 4px rgba(56, 189, 248, 0.35));
     }
   </style>
 </head>
 <body class="text-slate-100">
   <div id="canvas-container"></div>
 
-  <!-- Icon-Only Top Bar (In-Game HUD Only) -->
-  <div id="ingame-top-hud" class="fixed top-3 left-3 right-3 z-20 flex items-start justify-between pointer-events-none">
-    <!-- Top-Left Circular System Icons + Minimal Counters -->
-    <div class="flex flex-col gap-2 pointer-events-auto">
-      <div class="glass-panel rounded-full p-1 flex items-center gap-1">
-        <button id="btn-open-drawer" class="hud-btn w-9 h-9 rounded-full flex items-center justify-center text-slate-100 relative" title="전체 메뉴">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
-          <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-sky-400"></span>
-        </button>
-        <button id="btn-open-home" class="hud-btn w-9 h-9 rounded-full flex items-center justify-center text-slate-100" title="홈 허브">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h3v-6h6v6h3a1 1 0 001-1V10"/></svg>
-        </button>
-        <button id="btn-toggle-chat" class="hud-btn w-9 h-9 rounded-full flex items-center justify-center text-slate-100" title="채팅 열기/닫기">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
-        </button>
-        <button id="btn-sound" class="hud-btn w-9 h-9 rounded-full flex items-center justify-center text-sm" title="사운드">🔇</button>
-        <button id="btn-toggle-settings" class="hud-btn w-9 h-9 rounded-full flex items-center justify-center text-slate-100" title="환경 설정">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
-        </button>
-      </div>
-
-      <!-- Minimal Icon + Number Counters (No words) -->
-      <div class="flex flex-col gap-1 pl-1 text-xs font-bold drop-shadow">
-        <div class="flex items-center gap-1.5 text-emerald-300"><span>🪙</span><span id="coin-display">150</span></div>
-        <div class="flex items-center gap-1.5 text-pink-300"><span>🎟️</span><span id="point-display">1,000</span></div>
-        <div class="flex items-center gap-1.5 text-amber-300"><span>⚡</span><span id="orb-counter">0/8</span></div>
-        <div class="flex items-center gap-1.5 text-sky-300 text-[11px]"><span>🌧️</span><span id="event-timer">25s</span></div>
-      </div>
-    </div>
-
-    <!-- Top-Right Compact Action Icons -->
-    <div class="glass-panel rounded-full p-1 flex items-center gap-1 pointer-events-auto">
-      <button id="btn-open-rank" class="hud-btn w-9 h-9 rounded-full flex items-center justify-center text-sm" title="실시간 랭킹">🏆</button>
-      <button id="btn-avatar-color" class="hud-btn w-9 h-9 rounded-full flex items-center justify-center text-sm" title="아바타 스튜디오">🎨</button>
-      <button id="btn-toggle-spawn" class="hud-btn w-9 h-9 rounded-full flex items-center justify-center text-sm" title="4D 소품 소환">✨</button>
-      <button id="btn-gift-shop" class="hud-btn w-9 h-9 rounded-full flex items-center justify-center text-sm relative" title="기프티콘 상점">
-        <span>🎁</span>
-        <span id="gift-count-label" class="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-pink-500 text-[9px] font-bold text-white flex items-center justify-center">0</span>
+  <!-- Roblox-Style Top Bar: 4 Big Top-Left Icons Only, Top-Right Completely Open -->
+  <div id="ingame-top-hud" class="fixed top-3 left-3 z-20 flex flex-col gap-3 pointer-events-none">
+    <!-- 4 Big Circular System Icons (Frosted Blue Glass) -->
+    <div class="frosted-pill rounded-full p-1.5 flex items-center gap-1.5 pointer-events-auto">
+      <button id="btn-open-drawer" class="hud-btn frosted-icon w-11 h-11 rounded-full flex items-center justify-center relative" title="전체 메뉴">
+        <i data-lucide="menu" class="w-5 h-5"></i>
+        <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-sky-300/90"></span>
       </button>
-      <button id="btn-world-toggle" class="hud-btn w-9 h-9 rounded-full flex items-center justify-center text-sm" title="광장 ↔ 우주 저중력">🌍</button>
+      <button id="btn-toggle-chat" class="hud-btn frosted-icon w-11 h-11 rounded-full flex items-center justify-center" title="채팅">
+        <i data-lucide="message-square" class="w-5 h-5"></i>
+      </button>
+      <button id="btn-sound" class="hud-btn frosted-icon w-11 h-11 rounded-full flex items-center justify-center" title="사운드">
+        <i data-lucide="volume-x" class="w-5 h-5"></i>
+      </button>
+      <button id="btn-toggle-settings" class="hud-btn frosted-icon w-11 h-11 rounded-full flex items-center justify-center" title="설정">
+        <i data-lucide="settings" class="w-5 h-5"></i>
+      </button>
     </div>
 
-    <!-- Hidden telemetry nodes kept for state sync -->
+    <!-- Left-Edge Quick Icons + Counters (Frosted Blue Glass) -->
+    <div class="flex flex-col items-start gap-2.5 pl-1 pointer-events-auto">
+      <button id="btn-avatar-color" class="hud-btn frosted-circle frosted-icon w-11 h-11 rounded-full flex items-center justify-center" title="아바타 꾸미기">
+        <i data-lucide="palette" class="w-5 h-5"></i>
+      </button>
+      <button id="btn-gift-shop" class="hud-btn frosted-circle frosted-icon w-11 h-11 rounded-full flex items-center justify-center relative" title="리워드 상점">
+        <i data-lucide="gift" class="w-5 h-5"></i>
+        <span id="gift-count-label" class="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-sky-400/80 backdrop-blur-sm text-[10px] font-bold text-slate-950 flex items-center justify-center">0</span>
+      </button>
+      <div class="flex flex-col gap-1.5 pt-1 text-sm font-extrabold drop-shadow">
+        <div class="flex items-center gap-1.5 text-emerald-300"><i data-lucide="coins" class="w-4 h-4"></i><span id="coin-display">150</span></div>
+        <div class="flex items-center gap-1.5 text-pink-300"><i data-lucide="ticket" class="w-4 h-4"></i><span id="point-display">1,000</span></div>
+      </div>
+    </div>
+
+    <!-- Hidden state sync elements (accessible via ☰ menu) -->
+    <button id="btn-open-home" class="hidden"></button>
+    <button id="btn-open-rank" class="hidden"></button>
+    <button id="btn-toggle-spawn" class="hidden"></button>
+    <button id="btn-world-toggle" class="hidden"></button>
+    <span id="orb-counter" class="hidden">0/8</span>
+    <span id="event-timer" class="hidden">25s</span>
     <span id="cps-display" class="hidden"></span>
     <span id="fps-counter" class="hidden"></span>
     <span id="cam-mode-label" class="hidden"></span>
@@ -128,11 +148,11 @@
   </div>
 
   <!-- Settings Popover (Hidden until ⚙️ clicked) -->
-  <div id="settings-popover" class="fixed top-14 left-3 z-30 hidden glass-panel rounded-2xl p-2 flex flex-col gap-1 w-36 border border-white/15">
-    <button id="btn-env-cycle" class="hud-btn px-3 py-1.5 rounded-xl text-xs font-medium text-left">☀️ 낮</button>
-    <button id="btn-quality" class="hud-btn active px-3 py-1.5 rounded-xl text-xs font-medium text-left">HD 초고화질</button>
-    <button id="btn-shiftlock" class="hud-btn px-3 py-1.5 rounded-xl text-xs font-medium text-left">🎯 시점고정</button>
-    <button id="btn-reset-cam" class="hud-btn px-3 py-1.5 rounded-xl text-xs font-medium text-left">↺ 위치 초기화</button>
+  <div id="settings-popover" class="fixed top-18 left-3 z-30 hidden glass-panel rounded-2xl p-2 flex flex-col gap-1 w-40 border border-white/15" style="top:4.5rem;">
+    <button id="btn-env-cycle" class="hud-btn px-3 py-1.5 rounded-xl text-xs font-medium text-left flex items-center gap-2"><i data-lucide="sun" class="w-3.5 h-3.5 text-amber-300"></i><span>낮</span></button>
+    <button id="btn-quality" class="hud-btn active px-3 py-1.5 rounded-xl text-xs font-medium text-left flex items-center gap-2"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-sky-300"></i><span>HD 초고화질</span></button>
+    <button id="btn-shiftlock" class="hud-btn px-3 py-1.5 rounded-xl text-xs font-medium text-left flex items-center gap-2"><i data-lucide="crosshair" class="w-3.5 h-3.5 text-rose-300"></i><span>시점고정</span></button>
+    <button id="btn-reset-cam" class="hud-btn px-3 py-1.5 rounded-xl text-xs font-medium text-left flex items-center gap-2"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-slate-300"></i><span>위치 초기화</span></button>
   </div>
 
   <!-- 3D Projected Speech Bubble -->
@@ -168,44 +188,44 @@
 
       <!-- Dual Wallet Card -->
       <div class="mt-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
-        <div class="space-y-1 text-sm">
-          <div class="flex items-center gap-2 font-extrabold text-slate-900"><span>🪙</span><span id="drawer-coin-val">150</span></div>
-          <div class="flex items-center gap-2 font-extrabold text-indigo-600"><span>🎟️</span><span id="drawer-point-val">1,000</span></div>
+        <div class="space-y-1.5 text-sm">
+          <div class="flex items-center gap-2 font-extrabold text-slate-900"><i data-lucide="coins" class="w-4 h-4 text-emerald-600"></i><span id="drawer-coin-val">150</span></div>
+          <div class="flex items-center gap-2 font-extrabold text-indigo-600"><i data-lucide="ticket" class="w-4 h-4 text-indigo-600"></i><span id="drawer-point-val">1,000</span></div>
         </div>
         <button id="btn-drawer-mission" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-200 hover:bg-slate-300 text-slate-900">+500 P 적립</button>
       </div>
 
-      <!-- Menu Navigation List (Large & Clean) -->
+      <!-- Menu Navigation List (Sleek Vector Icons) -->
       <nav class="mt-4 flex-1 space-y-1 text-[15px] font-semibold text-slate-800">
-        <button id="nav-continue" class="w-full px-3 py-3 rounded-xl flex items-center gap-3.5 text-left hover:bg-slate-100 bg-sky-50 text-sky-700 font-bold">
-          <span class="text-lg">▶️</span><span>계속 플레이</span>
+        <button id="nav-continue" class="w-full px-3 py-3 rounded-xl flex items-center gap-3.5 text-left hover:bg-slate-100 bg-indigo-50 text-indigo-700 font-bold">
+          <i data-lucide="play-circle" class="w-5 h-5"></i><span>계속 플레이</span>
         </button>
         <button id="nav-home" class="w-full px-3 py-3 rounded-xl flex items-center gap-3.5 text-left hover:bg-slate-100">
-          <span class="text-lg">🏠</span><span>홈 허브</span>
+          <i data-lucide="home" class="w-5 h-5 text-slate-600"></i><span>홈 허브</span>
         </button>
         <button id="nav-growth" class="w-full px-3 py-3 rounded-xl flex items-center gap-3.5 text-left hover:bg-slate-100">
-          <span class="text-lg">🏭</span><span>성장 · 1억 챌린지</span>
+          <i data-lucide="trending-up" class="w-5 h-5 text-slate-600"></i><span>성장 · 1억 챌린지</span>
         </button>
         <button id="nav-avatar" class="w-full px-3 py-3 rounded-xl flex items-center gap-3.5 text-left hover:bg-slate-100">
-          <span class="text-lg">🎨</span><span>아바타 꾸미기</span>
+          <i data-lucide="palette" class="w-5 h-5 text-slate-600"></i><span>아바타 꾸미기</span>
         </button>
         <button id="nav-inventory" class="w-full px-3 py-3 rounded-xl flex items-center justify-between text-left hover:bg-slate-100">
-          <span class="flex items-center gap-3.5"><span class="text-lg">🎒</span><span>인벤토리 · 쿠폰함</span></span>
+          <span class="flex items-center gap-3.5"><i data-lucide="backpack" class="w-5 h-5 text-slate-600"></i><span>인벤토리 · 쿠폰함</span></span>
           <span id="drawer-coupon-badge" class="px-2 py-0.5 rounded-full bg-indigo-600 text-white text-xs font-bold">0</span>
         </button>
         <button id="nav-rank" class="w-full px-3 py-3 rounded-xl flex items-center gap-3.5 text-left hover:bg-slate-100">
-          <span class="text-lg">🏆</span><span>실시간 랭킹</span>
+          <i data-lucide="trophy" class="w-5 h-5 text-slate-600"></i><span>실시간 랭킹</span>
         </button>
         <button id="nav-spawn" class="w-full px-3 py-3 rounded-xl flex items-center gap-3.5 text-left hover:bg-slate-100">
-          <span class="text-lg">✨</span><span>만들기 · 4D 소품</span>
+          <i data-lucide="sparkles" class="w-5 h-5 text-slate-600"></i><span>만들기 · 4D 소품</span>
         </button>
         <div class="border-t border-slate-200 my-2.5"></div>
         <button id="nav-settings" class="w-full px-3 py-3 rounded-xl flex items-center justify-between text-left hover:bg-slate-100">
-          <span class="flex items-center gap-3.5"><span class="text-lg">⚙️</span><span>설정</span></span>
+          <span class="flex items-center gap-3.5"><i data-lucide="settings" class="w-5 h-5 text-slate-600"></i><span>설정</span></span>
           <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
         </button>
         <button id="nav-safety" class="w-full px-3 py-3 rounded-xl flex items-center gap-3.5 text-left hover:bg-slate-100 text-slate-600">
-          <span class="text-lg">🛡️</span><span>도움말 및 안전</span>
+          <i data-lucide="shield-check" class="w-5 h-5 text-slate-500"></i><span>도움말 및 안전</span>
         </button>
       </nav>
     </aside>
@@ -220,7 +240,7 @@
         <span class="font-black text-xl tracking-tight text-slate-900">NOVAVERSE</span>
       </div>
       <div class="flex items-center gap-2">
-        <div class="px-3 py-1.5 rounded-full bg-slate-100 text-sm font-extrabold text-slate-900 flex items-center gap-1.5">🪙 <span id="home-coin-val">150</span></div>
+        <div class="px-3 py-1.5 rounded-full bg-slate-100 text-sm font-extrabold text-slate-900 flex items-center gap-1.5"><i data-lucide="coins" class="w-4 h-4 text-emerald-600"></i><span id="home-coin-val">150</span></div>
         <button id="btn-close-home" class="px-4 py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-xs font-bold text-white shadow">3D 플레이</button>
       </div>
     </div>
@@ -234,54 +254,125 @@
 
     <!-- Scrollable Home Feed -->
     <div class="flex-1 overflow-y-auto p-5 space-y-6 max-w-2xl w-full mx-auto bg-white">
-      <!-- Big Bold Promo Card -->
-      <div class="rounded-3xl p-5 bg-slate-100 flex items-center justify-between gap-4">
+      <!-- Sleek Gradient Mission Banner -->
+      <div class="rounded-3xl p-5 bg-gradient-to-r from-indigo-50 via-sky-50 to-white border border-indigo-100 flex items-center justify-between gap-4">
         <div>
-          <h2 class="text-xl sm:text-2xl font-black text-slate-900 leading-snug">출석 미션을 완료하고<br/>무료 포인트를 받으세요</h2>
-          <p class="text-sm text-slate-600 mt-1.5">잠깐이면 됩니다. 기프티콘 교환에 바로 쓰세요.</p>
-          <button id="btn-home-claim" class="mt-3.5 px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white text-sm font-bold shadow-sm">계속하기 (+500 P)</button>
+          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-[11px] font-extrabold mb-2">일일 활동 보상</span>
+          <h2 class="text-xl sm:text-2xl font-black text-slate-900 leading-snug">출석 미션으로<br/>무료 포인트 받기</h2>
+          <p class="text-sm text-slate-600 mt-1">리워드 샵에서 바로 사용할 수 있어요.</p>
         </div>
-        <div class="text-5xl shrink-0">🎁</div>
+        <div class="flex flex-col items-end gap-2 shrink-0">
+          <div class="w-14 h-14 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-md">
+            <i data-lucide="gift" class="w-7 h-7"></i>
+          </div>
+          <button id="btn-home-claim" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shadow-sm">+500 P 받기</button>
+        </div>
       </div>
 
-      <!-- Social Quick Actions -->
-      <div class="flex items-center gap-5 py-1">
-        <button id="btn-home-invite" class="flex flex-col items-center gap-1.5">
-          <div class="w-14 h-14 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-2xl">👥</div>
-          <span class="text-xs font-bold text-slate-700">친구 추가</span>
-        </button>
-        <button id="btn-home-share" class="flex flex-col items-center gap-1.5">
-          <div class="w-14 h-14 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-2xl">🔗</div>
-          <span class="text-xs font-bold text-slate-700">링크 공유</span>
-        </button>
-        <div class="text-sm text-slate-600 leading-snug">
-          <strong class="text-slate-900 font-extrabold">같이 플레이해요!</strong><br/>먼저 친구를 초대해 보세요.
+      <!-- Friends' Creator Rooms Section -->
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <h3 class="text-xl font-black text-slate-900">친구들이 만든 게임방</h3>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-xs font-extrabold">3개 오픈</span>
+          </div>
+          <button id="btn-create-my-room" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-extrabold flex items-center gap-1 transition">
+            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+            <span>내 방 만들기</span>
+          </button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <button id="card-friend-luna" class="rounded-2xl p-3.5 bg-slate-50 hover:bg-indigo-50/60 border border-slate-200 hover:border-indigo-300 text-left transition flex flex-col justify-between gap-2.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <div class="w-9 h-9 rounded-full bg-gradient-to-br from-fuchsia-500 to-indigo-600 text-white font-black text-xs flex items-center justify-center">루나</div>
+                <div>
+                  <div class="text-xs font-extrabold text-slate-900">루나</div>
+                  <div class="text-[11px] font-semibold text-emerald-600 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span>제작 중</div>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[11px] font-bold text-slate-600">12명</span>
+            </div>
+            <div>
+              <div class="text-sm font-black text-slate-900">루나의 스카이 파쿠르</div>
+              <div class="text-xs font-semibold text-slate-500 mt-0.5">저중력 · 공중 발판</div>
+            </div>
+          </button>
+
+          <button id="card-friend-kai" class="rounded-2xl p-3.5 bg-slate-50 hover:bg-indigo-50/60 border border-slate-200 hover:border-indigo-300 text-left transition flex flex-col justify-between gap-2.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <div class="w-9 h-9 rounded-full bg-gradient-to-br from-amber-500 to-rose-600 text-white font-black text-xs flex items-center justify-center">카이</div>
+                <div>
+                  <div class="text-xs font-extrabold text-slate-900">카이</div>
+                  <div class="text-[11px] font-semibold text-emerald-600 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span>플레이 중</div>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[11px] font-bold text-slate-600">8명</span>
+            </div>
+            <div>
+              <div class="text-sm font-black text-slate-900">카이의 네온 레이싱</div>
+              <div class="text-xs font-semibold text-slate-500 mt-0.5">호버카 · 스피드 질주</div>
+            </div>
+          </button>
+
+          <button id="card-friend-mini" class="rounded-2xl p-3.5 bg-slate-50 hover:bg-indigo-50/60 border border-slate-200 hover:border-indigo-300 text-left transition flex flex-col justify-between gap-2.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <div class="w-9 h-9 rounded-full bg-gradient-to-br from-sky-500 to-teal-500 text-white font-black text-xs flex items-center justify-center">미니</div>
+                <div>
+                  <div class="text-xs font-extrabold text-slate-900">미니</div>
+                  <div class="text-[11px] font-semibold text-emerald-600 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span>제작 중</div>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[11px] font-bold text-slate-600">19명</span>
+            </div>
+            <div>
+              <div class="text-sm font-black text-slate-900">미니의 펫 카페</div>
+              <div class="text-xs font-semibold text-slate-500 mt-0.5">3D 펫 · 힐링 광장</div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Compact Social Invite Bar -->
+      <div class="rounded-2xl px-4 py-3 bg-slate-50 border border-slate-200 flex items-center justify-between gap-3 flex-wrap">
+        <div class="text-xs sm:text-sm text-slate-700 font-semibold">
+          <strong class="text-slate-900 font-extrabold">친구와 함께 플레이!</strong> 초대 링크로 바로 합류하세요.
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-home-invite" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-xs font-bold text-slate-800 flex items-center gap-1.5">
+            <i data-lucide="user-plus" class="w-3.5 h-3.5"></i><span>친구 추가</span>
+          </button>
+          <button id="btn-home-share" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-xs font-bold text-slate-800 flex items-center gap-1.5">
+            <i data-lucide="share-2" class="w-3.5 h-3.5"></i><span>링크 공유</span>
+          </button>
         </div>
       </div>
 
       <!-- World Cards with Big Bold Section Title -->
       <div>
-        <h3 class="text-xl font-black text-slate-900 mb-3">이런 건 어떠세요</h3>
+        <h3 class="text-xl font-black text-slate-900 mb-3">오늘의 추천 월드</h3>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
           <button id="card-world-plaza" class="rounded-2xl overflow-hidden bg-slate-50 border border-slate-200 hover:border-indigo-400 text-left transition">
-            <div class="h-28 bg-gradient-to-br from-sky-400 to-indigo-600 flex items-center justify-center text-4xl">🌍</div>
+            <div class="h-28 bg-gradient-to-br from-sky-400 to-indigo-600 flex items-center justify-center text-white"><i data-lucide="globe" class="w-10 h-10"></i></div>
             <div class="p-3">
               <div class="text-sm font-extrabold text-slate-900">네온 중앙 광장</div>
-              <div class="text-xs font-semibold text-slate-500 mt-0.5">👍 96% • 타이쿤·오비</div>
+              <div class="text-xs font-semibold text-slate-500 mt-0.5">96% 추천 • 타이쿤·오비</div>
             </div>
           </button>
           <button id="card-world-space" class="rounded-2xl overflow-hidden bg-slate-50 border border-slate-200 hover:border-indigo-400 text-left transition">
-            <div class="h-28 bg-gradient-to-br from-purple-500 to-slate-800 flex items-center justify-center text-4xl">🚀</div>
+            <div class="h-28 bg-gradient-to-br from-purple-500 to-slate-800 flex items-center justify-center text-white"><i data-lucide="rocket" class="w-10 h-10"></i></div>
             <div class="p-3">
               <div class="text-sm font-extrabold text-slate-900">우주 저중력 존</div>
-              <div class="text-xs font-semibold text-slate-500 mt-0.5">👍 94% • 2배 점프</div>
+              <div class="text-xs font-semibold text-slate-500 mt-0.5">94% 추천 • 2배 점프</div>
             </div>
           </button>
           <button id="card-world-car" class="rounded-2xl overflow-hidden bg-slate-50 border border-slate-200 hover:border-indigo-400 text-left transition">
-            <div class="h-28 bg-gradient-to-br from-amber-400 to-rose-500 flex items-center justify-center text-4xl">🚗</div>
+            <div class="h-28 bg-gradient-to-br from-amber-400 to-rose-500 flex items-center justify-center text-white"><i data-lucide="car" class="w-10 h-10"></i></div>
             <div class="p-3">
               <div class="text-sm font-extrabold text-slate-900">호버카 드라이브</div>
-              <div class="text-xs font-semibold text-slate-500 mt-0.5">👍 92% • 즉시 소환</div>
+              <div class="text-xs font-semibold text-slate-500 mt-0.5">92% 추천 • 즉시 소환</div>
             </div>
           </button>
         </div>
@@ -290,9 +381,87 @@
 
     <!-- Bottom App Nav -->
     <div class="px-6 py-2.5 border-t border-slate-200 bg-white flex items-center justify-around text-xs font-bold">
-      <button id="hnav-home" class="flex flex-col items-center gap-0.5 text-slate-900"><span class="text-lg">🏠</span><span>홈</span></button>
-      <button id="hnav-chat" class="flex flex-col items-center gap-0.5 text-slate-400"><span class="text-lg">💬</span><span>채팅</span></button>
-      <button id="hnav-me" class="flex flex-col items-center gap-0.5 text-slate-400"><span class="text-lg">🎨</span><span>나</span></button>
+      <button id="hnav-home" class="flex flex-col items-center gap-1 text-slate-900"><i data-lucide="home" class="w-5 h-5"></i><span>홈</span></button>
+      <button id="hnav-chat" class="flex flex-col items-center gap-1 text-slate-400"><i data-lucide="message-circle" class="w-5 h-5"></i><span>채팅</span></button>
+      <button id="hnav-me" class="flex flex-col items-center gap-1 text-slate-400"><i data-lucide="user" class="w-5 h-5"></i><span>나</span></button>
+    </div>
+  </div>
+
+  <!-- Step 1: World Detail Bottom Sheet (Clean White, Original Style) -->
+  <div id="world-detail-sheet" class="fixed inset-0 z-50 hidden">
+    <div id="detail-backdrop" class="absolute inset-0 bg-slate-900/45 backdrop-blur-xs"></div>
+    <div class="fixed bottom-0 left-0 right-0 bg-white text-slate-900 rounded-t-3xl max-w-2xl mx-auto p-5 pb-6 shadow-2xl border-t border-slate-200 max-h-[72vh] overflow-y-auto">
+      <div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto mb-3.5"></div>
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3.5">
+          <div id="detail-icon-box" class="w-14 h-14 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white flex items-center justify-center shrink-0 shadow">
+            <i data-lucide="globe" class="w-7 h-7"></i>
+          </div>
+          <div>
+            <h2 id="detail-title" class="text-xl font-black text-slate-900 leading-tight">네온 중앙 광장</h2>
+            <div class="text-xs font-semibold text-slate-500 mt-0.5 flex items-center gap-1.5">
+              <span>NOVAVERSE Studio</span>
+              <span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 text-[10px] font-bold">공식</span>
+            </div>
+          </div>
+        </div>
+        <button id="btn-close-detail" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-sm font-bold text-slate-600">✕</button>
+      </div>
+
+      <!-- Preview Banner -->
+      <div id="detail-banner" class="mt-4 h-32 rounded-2xl bg-gradient-to-r from-sky-500 via-indigo-600 to-purple-600 p-4 flex flex-col justify-end text-white relative overflow-hidden">
+        <div class="text-xs font-bold uppercase tracking-wider opacity-80">3D REALTIME WORLD</div>
+        <div id="detail-subtitle" class="text-base font-extrabold mt-0.5">타이쿤 타워 건설 · 8대 에너지 오브 파쿠르</div>
+      </div>
+
+      <!-- Stats Pills -->
+      <div class="mt-3.5 flex flex-wrap items-center gap-2 text-xs font-bold text-slate-700">
+        <span class="px-3 py-1.5 rounded-full bg-slate-100 flex items-center gap-1.5"><i data-lucide="thumbs-up" class="w-3.5 h-3.5 text-indigo-600"></i><span id="detail-rating">96%</span></span>
+        <span class="px-3 py-1.5 rounded-full bg-slate-100 flex items-center gap-1.5"><i data-lucide="users" class="w-3.5 h-3.5 text-emerald-600"></i><span id="detail-players">1.4만 명 활동 중</span></span>
+        <span class="px-3 py-1.5 rounded-full bg-slate-100">전체 이용가</span>
+      </div>
+
+      <p id="detail-desc" class="mt-3 text-sm text-slate-600 leading-relaxed">
+        광장을 자유롭게 탐험하며 자동 수익 타워를 건설하고, 3D 펫과 호버카를 소환해 1억 코인에 도전하세요.
+      </p>
+
+      <div class="mt-5 flex items-center gap-2.5">
+        <button id="btn-detail-play" class="flex-1 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-base shadow-lg flex items-center justify-center gap-2">
+          <i data-lucide="play" class="w-5 h-5 fill-current"></i>
+          <span>입장하기</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 2: Unified 3D Lobby Stage & Direct Difficulty Selector -->
+  <div id="stage-select-overlay" class="fixed inset-x-0 bottom-7 z-35 hidden pointer-events-none flex-col items-center px-4">
+    <div class="pointer-events-auto frosted-pill rounded-3xl p-4 w-80 max-w-[92vw] space-y-2.5 border border-sky-300/30 shadow-2xl">
+      <div class="flex items-center justify-between gap-2 pb-1">
+        <button id="btn-stage-prev" class="frosted-circle frosted-icon w-9 h-9 rounded-full flex items-center justify-center shrink-0"><i data-lucide="chevron-left" class="w-5 h-5"></i></button>
+        <div class="text-center flex-1 min-w-0">
+          <div id="stage-name-label" class="text-sm font-black text-white truncate">네온 중앙 광장</div>
+          <div id="stage-dots" class="flex justify-center gap-1.5 mt-1">
+            <span class="w-2 h-2 rounded-full bg-white"></span>
+            <span class="w-2 h-2 rounded-full bg-white/35"></span>
+            <span class="w-2 h-2 rounded-full bg-white/35"></span>
+          </div>
+        </div>
+        <button id="btn-stage-next" class="frosted-circle frosted-icon w-9 h-9 rounded-full flex items-center justify-center shrink-0"><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
+      </div>
+
+      <button id="btn-mode-easy" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-sm flex items-center justify-between shadow">
+        <span>스탠다드 모드</span>
+        <span class="text-xs font-bold text-sky-200">x1.0 · 바로 시작</span>
+      </button>
+      <button id="btn-mode-hard" class="w-full py-2.5 px-4 rounded-xl bg-slate-900/60 hover:bg-slate-800/70 text-slate-200 font-bold text-sm flex items-center justify-between border border-white/15">
+        <span class="flex items-center gap-1.5"><i id="lock-hard" data-lucide="lock" class="w-3.5 h-3.5 text-amber-300"></i><span>스피드 러시</span></span>
+        <span class="text-xs text-amber-300">환생 1+ (x2.0)</span>
+      </button>
+      <button id="btn-mode-extreme" class="w-full py-2.5 px-4 rounded-xl bg-slate-900/60 hover:bg-slate-800/70 text-slate-200 font-bold text-sm flex items-center justify-between border border-white/15">
+        <span class="flex items-center gap-1.5"><i id="lock-extreme" data-lucide="lock" class="w-3.5 h-3.5 text-rose-300"></i><span>중력 마스터</span></span>
+        <span class="text-xs text-rose-300">환생 2+ (x3.0)</span>
+      </button>
     </div>
   </div>
 
@@ -343,26 +512,26 @@
       </div>
 
       <div class="grid grid-cols-3 gap-2 mt-3">
-        <button id="btn-acc-wings" class="p-3 rounded-2xl bg-slate-100 hover:bg-slate-200 flex flex-col items-center gap-1 text-xs">
-          <span class="text-2xl">🪽</span>
+        <button id="btn-acc-wings" class="p-3 rounded-2xl bg-slate-100 hover:bg-slate-200 flex flex-col items-center gap-1.5 text-xs">
+          <i data-lucide="feather" class="w-6 h-6 text-indigo-600"></i>
           <span class="font-bold text-slate-900">날개</span>
           <span id="acc-wings-state" class="text-[11px] font-semibold text-slate-500">해제</span>
         </button>
-        <button id="btn-acc-goggles" class="p-3 rounded-2xl bg-slate-100 hover:bg-slate-200 flex flex-col items-center gap-1 text-xs">
-          <span class="text-2xl">🕶️</span>
+        <button id="btn-acc-goggles" class="p-3 rounded-2xl bg-slate-100 hover:bg-slate-200 flex flex-col items-center gap-1.5 text-xs">
+          <i data-lucide="glasses" class="w-6 h-6 text-indigo-600"></i>
           <span class="font-bold text-slate-900">고글</span>
           <span id="acc-goggles-state" class="text-[11px] font-semibold text-slate-500">해제</span>
         </button>
-        <button id="btn-acc-headset" class="p-3 rounded-2xl bg-slate-100 hover:bg-slate-200 flex flex-col items-center gap-1 text-xs">
-          <span class="text-2xl">🎧</span>
+        <button id="btn-acc-headset" class="p-3 rounded-2xl bg-slate-100 hover:bg-slate-200 flex flex-col items-center gap-1.5 text-xs">
+          <i data-lucide="headphones" class="w-6 h-6 text-indigo-600"></i>
           <span class="font-bold text-slate-900">헤드셋</span>
           <span id="acc-headset-state" class="text-[11px] font-semibold text-slate-500">해제</span>
         </button>
       </div>
 
       <div class="grid grid-cols-2 gap-2 mt-3">
-        <button id="btn-emote-dance" class="py-2.5 rounded-xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700">💃 댄스</button>
-        <button id="btn-emote-wave" class="py-2.5 rounded-xl text-sm font-bold bg-slate-900 text-white hover:bg-slate-800">👋 손인사</button>
+        <button id="btn-emote-dance" class="py-2.5 rounded-xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 flex items-center justify-center gap-2"><i data-lucide="music" class="w-4 h-4"></i><span>댄스</span></button>
+        <button id="btn-emote-wave" class="py-2.5 rounded-xl text-sm font-bold bg-slate-900 text-white hover:bg-slate-800 flex items-center justify-center gap-2"><i data-lucide="hand" class="w-4 h-4"></i><span>손인사</span></button>
       </div>
     </div>
   </div>
@@ -420,12 +589,12 @@
     </div>
   </div>
 
-  <!-- 4D Spawn Popover (Opened from bottom dock) -->
+  <!-- 4D Spawn Popover -->
   <div id="spawn-popover" class="fixed bottom-16 left-1/2 -translate-x-1/2 z-30 hidden glass-panel rounded-2xl p-2 flex items-center gap-1.5 border border-sky-400/30">
-    <button id="btn-spawn-car" class="hud-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-white/5 border border-white/10">🚗 호버카</button>
-    <button id="btn-spawn-bounce" class="hud-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-white/5 border border-white/10">🟣 바운스</button>
-    <button id="btn-spawn-crystal" class="hud-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-white/5 border border-white/10">💎 큐브</button>
-    <button id="btn-clear-spawns" class="hud-btn px-2.5 py-1.5 rounded-xl text-xs font-medium bg-rose-500/15 text-rose-200">비우기</button>
+    <button id="btn-spawn-car" class="hud-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-white/5 border border-white/10 flex items-center gap-1.5"><i data-lucide="car" class="w-3.5 h-3.5 text-amber-300"></i><span>호버카</span></button>
+    <button id="btn-spawn-bounce" class="hud-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-white/5 border border-white/10 flex items-center gap-1.5"><i data-lucide="arrow-up-circle" class="w-3.5 h-3.5 text-purple-300"></i><span>바운스</span></button>
+    <button id="btn-spawn-crystal" class="hud-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-white/5 border border-white/10 flex items-center gap-1.5"><i data-lucide="box" class="w-3.5 h-3.5 text-sky-300"></i><span>큐브</span></button>
+    <button id="btn-clear-spawns" class="hud-btn px-2.5 py-1.5 rounded-xl text-xs font-medium bg-rose-500/15 text-rose-200 flex items-center gap-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
   </div>
 
   <!-- Gifticon Shop Modal -->
@@ -473,12 +642,12 @@
       </div>
     </div>
 
-    <!-- Icon-Only Sprint & Jump Circles (Roblox-style) -->
-    <div class="pointer-events-auto flex flex-col items-center gap-2.5 opacity-85 hover:opacity-100 transition-opacity">
-      <button id="btn-sprint" class="hud-btn w-11 h-11 rounded-full bg-slate-900/55 border border-amber-400/50 backdrop-blur-md flex items-center justify-center text-amber-300 shadow-lg" title="달리기">
+    <!-- Icon-Only Sprint & Jump Circles (Unified Frosted Blue Glass) -->
+    <div class="pointer-events-auto flex flex-col items-center gap-2.5 opacity-90 hover:opacity-100 transition-opacity">
+      <button id="btn-sprint" class="hud-btn frosted-circle frosted-icon w-11 h-11 rounded-full flex items-center justify-center" title="달리기">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
       </button>
-      <button id="btn-jump" class="hud-btn w-14 h-14 rounded-full bg-slate-900/55 border border-white/30 backdrop-blur-md flex items-center justify-center text-white shadow-xl" title="점프">
+      <button id="btn-jump" class="hud-btn frosted-circle frosted-icon w-14 h-14 rounded-full flex items-center justify-center" title="점프">
         <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M12 4l-7 7h4v8h6v-8h4l-7-7z"/></svg>
       </button>
     </div>
@@ -535,7 +704,9 @@
         portalCooldown: 0,
         nextRainAt: 25,
         comboCount: 0,
-        comboUntil: 0
+        comboUntil: 0,
+        selectedStageIdx: 0,
+        modeMult: 1.0
       };
 
       const keys = {};
@@ -1156,11 +1327,22 @@
       avatarGroup.position.copy(player.pos);
 
       // --- Environment Mode Switcher ---
+      function refreshIcons() {
+        if (window.lucide && window.lucide.createIcons) window.lucide.createIcons();
+      }
       function setEnvironment(mode) {
         state.envMode = mode;
-        const envLabels = { day: '☀️ 낮', sunset: '🌅 노을', night: '🌙 네온' };
+        const envMeta = {
+          day: { icon: 'sun', color: 'text-amber-300', label: '낮' },
+          sunset: { icon: 'sunset', color: 'text-orange-300', label: '노을' },
+          night: { icon: 'moon', color: 'text-indigo-300', label: '네온' }
+        };
+        const m = envMeta[mode] || envMeta.day;
         const envBtn = document.getElementById('btn-env-cycle');
-        if (envBtn) envBtn.textContent = envLabels[mode] || '☀️ 낮';
+        if (envBtn) {
+          envBtn.innerHTML = '<i data-lucide="' + m.icon + '" class="w-3.5 h-3.5 ' + m.color + '"></i><span>' + m.label + '</span>';
+          refreshIcons();
+        }
 
         if (mode === 'day') {
           scene.background.setHex(0x0f172a);
@@ -1204,7 +1386,7 @@
       }
 
       function getTotalMult() {
-        return state.petMult * state.rebirthMult;
+        return state.petMult * state.rebirthMult * (state.modeMult || 1.0);
       }
 
       function getCPS() {
@@ -1442,10 +1624,10 @@
 
       // --- Gifticon Shop Logic ---
       const giftCatalog = [
-        { id: 'coffee', icon: '☕', name: '아이스 아메리카노 교환권', brand: '메가/컴포즈급', cost: 1000 },
-        { id: 'cvs', icon: '🏪', name: '편의점 모바일 금액권 5천원', brand: 'CU / GS25', cost: 2500 },
-        { id: 'chicken', icon: '🍗', name: '후라이드 치킨 + 콜라 세트', brand: '인기 치킨 브랜드', cost: 8000 },
-        { id: 'voucher', icon: '🎮', name: '모바일 문화상품권 3만원', brand: '온라인 전용', cost: 15000 }
+        { id: 'coffee', icon: 'coffee', name: '아이스 아메리카노 교환권', brand: '프리미엄 카페', cost: 1000 },
+        { id: 'cvs', icon: 'store', name: '편의점 모바일 금액권 5천원', brand: '전국 편의점', cost: 2500 },
+        { id: 'chicken', icon: 'utensils', name: '후라이드 치킨 + 콜라 세트', brand: '인기 외식', cost: 8000 },
+        { id: 'voucher', icon: 'gamepad-2', name: '모바일 문화상품권 3만원', brand: '온라인 전용', cost: 15000 }
       ];
 
       document.getElementById('btn-mission-p').addEventListener('click', function () {
@@ -1479,7 +1661,7 @@
           row.className = 'flex items-center justify-between p-2.5 rounded-2xl bg-white/5 border border-white/10';
           row.innerHTML =
             '<div class="flex items-center gap-2.5">' +
-              '<div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-lg">' + item.icon + '</div>' +
+              '<div class="w-10 h-10 rounded-xl bg-pink-500/20 text-pink-300 flex items-center justify-center"><i data-lucide="' + item.icon + '" class="w-5 h-5"></i></div>' +
               '<div>' +
                 '<div class="text-xs font-bold text-white">' + item.name + '</div>' +
                 '<div class="text-[10px] text-slate-400">' + item.brand + ' • <span class="text-pink-300 font-semibold">' + formatCoins(item.cost) + ' P</span></div>' +
@@ -1511,6 +1693,7 @@
           row.appendChild(btn);
           buyBox.appendChild(row);
         });
+        refreshIcons();
 
         invBox.innerHTML = '';
         if (state.myCoupons.length === 0) {
@@ -1521,7 +1704,7 @@
             row.className = 'flex items-center justify-between p-2.5 rounded-2xl bg-white/5 border border-white/10 ' + (cp.used ? 'opacity-50' : '');
             row.innerHTML =
               '<div class="flex items-center gap-2.5">' +
-                '<div class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-base">' + cp.icon + '</div>' +
+                '<div class="w-9 h-9 rounded-xl bg-sky-500/20 text-sky-300 flex items-center justify-center"><i data-lucide="' + (cp.icon || 'gift') + '" class="w-4 h-4"></i></div>' +
                 '<div>' +
                   '<div class="text-xs font-bold text-white">' + cp.name + '</div>' +
                   '<div class="text-[11px] font-mono text-sky-300 mt-0.5">' + cp.pin + '</div>' +
@@ -1575,6 +1758,8 @@
         ingameBottomHud.classList.add('hidden');
         settingsPopover.classList.add('hidden');
         spawnPopover.classList.add('hidden');
+        const stOv = document.getElementById('stage-select-overlay');
+        if (stOv) { stOv.classList.add('hidden'); stOv.classList.remove('flex'); }
         homeHub.classList.remove('hidden');
         homeHub.classList.add('flex');
       }
@@ -1640,21 +1825,180 @@
         safetyModal.classList.remove('flex');
       });
 
-      // Home Hub World Teleport Cards & Social Buttons
-      document.getElementById('card-world-plaza').addEventListener('click', function () {
+      // --- 3-Step Game Entry Flow (World Detail Sheet -> Stage Carousel -> Mode Select -> Play) ---
+      const worldsData = [
+        {
+          title: '네온 중앙 광장',
+          subtitle: '타이쿤 타워 건설 · 8대 에너지 오브 파쿠르',
+          rating: '96%',
+          players: '1.4만 명 활동 중',
+          desc: '광장을 자유롭게 탐험하며 자동 수익 타워를 건설하고, 3D 펫과 호버카를 소환해 1억 코인에 도전하세요.',
+          bannerGrad: 'from-sky-500 via-indigo-600 to-purple-600',
+          icon: 'globe',
+          spaceMode: false,
+          spawnCar: false
+        },
+        {
+          title: '우주 저중력 존',
+          subtitle: '2배 점프 · 공중 스카이워크 챌린지',
+          rating: '94%',
+          players: '8,200명 활동 중',
+          desc: '낮아진 중력 속에서 하늘을 날듯이 도약하며 공중 발판 위의 에너지 오브를 수집하는 하이퍼 점프 월드입니다.',
+          bannerGrad: 'from-purple-600 via-indigo-800 to-slate-900',
+          icon: 'rocket',
+          spaceMode: true,
+          spawnCar: false
+        },
+        {
+          title: '호버카 드라이브',
+          subtitle: '초고속 호버카 소환 · 광장 질주',
+          rating: '92%',
+          players: '6,500명 활동 중',
+          desc: '4D 스포너로 호버카를 즉시 소환해 탑승하고 광장을 고속으로 질주하며 코인 비를 쫓는 드라이빙 월드입니다.',
+          bannerGrad: 'from-amber-500 via-orange-600 to-rose-600',
+          icon: 'car',
+          spaceMode: false,
+          spawnCar: true
+        }
+      ];
+
+      const friendRoomsData = [
+        {
+          title: '루나의 스카이 파쿠르',
+          subtitle: '친구 루나가 제작 중인 저중력 공중 발판 맵',
+          rating: '98%',
+          players: '12명 접속 중',
+          desc: '루나가 직접 배치한 공중 발판과 에너지 오브를 따라 최고 높이까지 점프해 보세요.',
+          bannerGrad: 'from-fuchsia-500 via-purple-600 to-indigo-700',
+          icon: 'sparkles',
+          spaceMode: true,
+          spawnCar: false,
+          stageIdx: 1
+        },
+        {
+          title: '카이의 네온 레이싱',
+          subtitle: '친구 카이의 호버카 타임어택 트랙',
+          rating: '95%',
+          players: '8명 접속 중',
+          desc: '카이의 방에 입장하면 호버카가 즉시 소환됩니다. 광장 외곽 트랙을 질주해 보세요.',
+          bannerGrad: 'from-amber-500 via-orange-600 to-rose-600',
+          icon: 'car',
+          spaceMode: false,
+          spawnCar: true,
+          stageIdx: 2
+        },
+        {
+          title: '미니의 펫 카페',
+          subtitle: '친구 미니가 꾸민 3D 펫 힐링 광장',
+          rating: '97%',
+          players: '19명 접속 중',
+          desc: '미니와 친구들의 3D 펫이 모이는 아늑한 광장입니다. 코인 비와 함께 여유롭게 탐험하세요.',
+          bannerGrad: 'from-sky-500 via-teal-500 to-emerald-600',
+          icon: 'heart',
+          spaceMode: false,
+          spawnCar: false,
+          stageIdx: 0
+        }
+      ];
+
+      let activeRoomMeta = null;
+      const detailSheet = document.getElementById('world-detail-sheet');
+      const stageOverlay = document.getElementById('stage-select-overlay');
+
+      function openWorldDetail(idx, customRoom) {
+        activeRoomMeta = customRoom || null;
+        state.selectedStageIdx = customRoom ? customRoom.stageIdx : idx;
+        const w = customRoom || worldsData[idx] || worldsData[0];
+        document.getElementById('detail-title').textContent = w.title;
+        document.getElementById('detail-subtitle').textContent = w.subtitle;
+        document.getElementById('detail-rating').textContent = w.rating;
+        document.getElementById('detail-players').textContent = w.players;
+        document.getElementById('detail-desc').textContent = w.desc;
+        document.getElementById('detail-banner').className = 'mt-4 h-32 rounded-2xl bg-gradient-to-r ' + w.bannerGrad + ' p-4 flex flex-col justify-end text-white relative overflow-hidden';
+        document.getElementById('detail-icon-box').innerHTML = '<i data-lucide="' + w.icon + '" class="w-7 h-7"></i>';
+        detailSheet.classList.remove('hidden');
+        refreshIcons();
+      }
+
+      function syncStageUI() {
+        const w = worldsData[state.selectedStageIdx] || worldsData[0];
+        document.getElementById('stage-name-label').textContent = activeRoomMeta ? activeRoomMeta.title : w.title;
+        const dots = document.getElementById('stage-dots').children;
+        for (let i = 0; i < dots.length; i++) {
+          dots[i].className = 'w-2 h-2 rounded-full ' + (i === state.selectedStageIdx ? 'bg-white' : 'bg-white/35');
+        }
+      }
+
+      function enterStageSelector() {
+        detailSheet.classList.add('hidden');
         closeHome();
-        if (state.lowGravity) toggleWorldGravity();
+        stageOverlay.classList.remove('hidden');
+        stageOverlay.classList.add('flex');
+        document.getElementById('lock-hard').classList.toggle('hidden', state.rebirths >= 1);
+        document.getElementById('lock-extreme').classList.toggle('hidden', state.rebirths >= 2);
+        syncStageUI();
+      }
+
+      function launchSelectedGame(modeMultVal, modeName) {
+        stageOverlay.classList.add('hidden');
+        stageOverlay.classList.remove('flex');
+        state.modeMult = modeMultVal;
+        const w = activeRoomMeta || worldsData[state.selectedStageIdx] || worldsData[0];
+        if (w.spaceMode && !state.lowGravity) toggleWorldGravity();
+        if (!w.spaceMode && state.lowGravity) toggleWorldGravity();
         player.pos.set(0, 0, 5);
-        showToast('🌍 네온 중앙 광장으로 이동했습니다');
-      });
-      document.getElementById('card-world-space').addEventListener('click', function () {
+        if (w.spawnCar) spawnHoverCar();
+        updateEconomyUI();
+        playTone(760, 0.2, 'triangle', 0.08);
+        showToast(w.title + ' · ' + modeName + ' 시작!');
+        activeRoomMeta = null;
+      }
+
+      document.getElementById('card-world-plaza').addEventListener('click', function () { openWorldDetail(0); });
+      document.getElementById('card-world-space').addEventListener('click', function () { openWorldDetail(1); });
+      document.getElementById('card-world-car').addEventListener('click', function () { openWorldDetail(2); });
+      document.getElementById('card-friend-luna').addEventListener('click', function () { openWorldDetail(1, friendRoomsData[0]); });
+      document.getElementById('card-friend-kai').addEventListener('click', function () { openWorldDetail(2, friendRoomsData[1]); });
+      document.getElementById('card-friend-mini').addEventListener('click', function () { openWorldDetail(0, friendRoomsData[2]); });
+      document.getElementById('btn-create-my-room').addEventListener('click', function () {
         closeHome();
-        if (!state.lowGravity) toggleWorldGravity();
-        player.pos.set(-9, 1, -10);
+        player.pos.set(0, 0, 5);
+        spawnPopover.classList.remove('hidden');
+        showToast('내 게임방 제작 모드! 4D 오브젝트를 배치해 보세요');
       });
-      document.getElementById('card-world-car').addEventListener('click', function () {
-        closeHome();
-        spawnHoverCar();
+      document.getElementById('btn-close-detail').addEventListener('click', function () { detailSheet.classList.add('hidden'); });
+      document.getElementById('detail-backdrop').addEventListener('click', function () { detailSheet.classList.add('hidden'); });
+      document.getElementById('btn-detail-play').addEventListener('click', enterStageSelector);
+
+      document.getElementById('btn-stage-prev').addEventListener('click', function () {
+        activeRoomMeta = null;
+        state.selectedStageIdx = (state.selectedStageIdx + worldsData.length - 1) % worldsData.length;
+        syncStageUI();
+      });
+      document.getElementById('btn-stage-next').addEventListener('click', function () {
+        activeRoomMeta = null;
+        state.selectedStageIdx = (state.selectedStageIdx + 1) % worldsData.length;
+        syncStageUI();
+      });
+
+      document.getElementById('btn-mode-easy').addEventListener('click', function () {
+        launchSelectedGame(1.0, '스탠다드 모드');
+      });
+      document.getElementById('btn-mode-hard').addEventListener('click', function () {
+        if (state.rebirths < 1) {
+          showToast('환생 1회 달성 시 스피드 러시(x2.0)가 해금됩니다!');
+          playTone(220, 0.12, 'sawtooth', 0.05);
+          return;
+        }
+        launchSelectedGame(2.0, '스피드 러시');
+      });
+      document.getElementById('btn-mode-extreme').addEventListener('click', function () {
+        if (state.rebirths < 2) {
+          showToast('환생 2회 달성 시 중력 마스터(x3.0)가 해금됩니다!');
+          playTone(220, 0.12, 'sawtooth', 0.05);
+          return;
+        }
+        launchSelectedGame(3.0, '중력 마스터');
       });
       document.getElementById('btn-home-invite').addEventListener('click', function () {
         showToast('초대 링크가 복사되었습니다! 친구에게 공유해 보세요');
@@ -2059,14 +2403,15 @@
         state.lowGravity = !state.lowGravity;
         const worldBtn = document.getElementById('btn-world-toggle');
         if (state.lowGravity) {
-          worldBtn.textContent = '🚀';
+          worldBtn.innerHTML = '<i data-lucide="rocket" class="w-4 h-4"></i>';
           setEnvironment('night');
-          showToast('🚀 우주 저중력 존 진입! 점프 높이가 2배가 됩니다');
+          showToast('우주 저중력 존 진입! 점프 높이가 2배가 됩니다');
         } else {
-          worldBtn.textContent = '🌍';
+          worldBtn.innerHTML = '<i data-lucide="globe" class="w-4 h-4"></i>';
           setEnvironment('day');
-          showToast('🌍 메인 광장으로 복귀했습니다');
+          showToast('메인 광장으로 복귀했습니다');
         }
+        refreshIcons();
         spawnParticles(player.pos.clone().add(new THREE.Vector3(0, 1.2, 0)), 0xa855f7, 20);
         playTone(state.lowGravity ? 760 : 420, 0.22, 'triangle', 0.08);
       }
@@ -2215,8 +2560,9 @@
 
       document.getElementById('btn-sound').addEventListener('click', function () {
         state.soundEnabled = !state.soundEnabled;
-        this.textContent = state.soundEnabled ? '🔊' : '🔇';
+        this.innerHTML = '<i data-lucide="' + (state.soundEnabled ? 'volume-2' : 'volume-x') + '" class="w-4 h-4"></i>';
         this.classList.toggle('active', state.soundEnabled);
+        refreshIcons();
         if (state.soundEnabled) playTone(580, 0.12, 'sine', 0.07);
       });
 
@@ -2666,6 +3012,7 @@
       }
 
       window.onload = function () {
+        refreshIcons();
         requestAnimationFrame(animate);
       };
     })();
