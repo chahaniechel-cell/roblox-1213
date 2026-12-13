@@ -78,8 +78,8 @@
 <body class="text-slate-100">
   <div id="canvas-container"></div>
 
-  <!-- Icon-Only Top Bar (Clean, No Clutter Text) -->
-  <div class="fixed top-3 left-3 right-3 z-20 flex items-start justify-between pointer-events-none">
+  <!-- Icon-Only Top Bar (In-Game HUD Only) -->
+  <div id="ingame-top-hud" class="fixed top-3 left-3 right-3 z-20 flex items-start justify-between pointer-events-none">
     <!-- Top-Left Circular System Icons + Minimal Counters -->
     <div class="flex flex-col gap-2 pointer-events-auto">
       <div class="glass-panel rounded-full p-1 flex items-center gap-1">
@@ -212,7 +212,7 @@
   </div>
 
   <!-- Home Hub Overlay (Clean White Theme + Big Bold Headings) -->
-  <div id="home-hub" class="fixed inset-0 z-45 hidden bg-white text-slate-900 flex-col">
+  <div id="home-hub" class="fixed inset-0 z-40 hidden bg-white text-slate-900 flex-col">
     <!-- Top Header -->
     <div class="px-4 py-3.5 border-b border-slate-200 flex items-center justify-between bg-white">
       <div class="flex items-center gap-3">
@@ -464,8 +464,8 @@
     <button id="btn-chat-send" class="hud-btn w-7 h-7 rounded-full bg-sky-500/40 text-sky-100 flex items-center justify-center text-xs">➤</button>
   </div>
 
-  <!-- Clean Bottom Controls (Icon-Only Sprint & Jump, Translucent Joystick) -->
-  <div class="fixed bottom-4 left-4 right-4 z-20 flex items-end justify-between pointer-events-none">
+  <!-- Clean Bottom Controls (In-Game HUD Only) -->
+  <div id="ingame-bottom-hud" class="fixed bottom-4 left-4 right-4 z-20 flex items-end justify-between pointer-events-none">
     <!-- Subtle Virtual Joystick -->
     <div class="pointer-events-auto opacity-70 hover:opacity-100 transition-opacity">
       <div id="joystick-zone" aria-label="이동" style="width:94px;height:94px;">
@@ -1566,15 +1566,23 @@
       function closeDrawer() {
         sideDrawer.classList.add('hidden');
       }
+      const ingameTopHud = document.getElementById('ingame-top-hud');
+      const ingameBottomHud = document.getElementById('ingame-bottom-hud');
       function openHome() {
         closeDrawer();
         updateEconomyUI();
+        ingameTopHud.classList.add('hidden');
+        ingameBottomHud.classList.add('hidden');
+        settingsPopover.classList.add('hidden');
+        spawnPopover.classList.add('hidden');
         homeHub.classList.remove('hidden');
         homeHub.classList.add('flex');
       }
       function closeHome() {
         homeHub.classList.add('hidden');
         homeHub.classList.remove('flex');
+        ingameTopHud.classList.remove('hidden');
+        ingameBottomHud.classList.remove('hidden');
       }
 
       document.getElementById('btn-open-drawer').addEventListener('click', openDrawer);
