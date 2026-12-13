@@ -78,29 +78,61 @@
 <body class="text-slate-100">
   <div id="canvas-container"></div>
 
-  <!-- Slim Top HUD (Roblox-style minimal footprint) -->
-  <div class="fixed top-2.5 left-2.5 right-2.5 z-20 flex items-center justify-between gap-2 pointer-events-none">
-    <!-- Compact Status Pill -->
-    <div class="glass-panel rounded-full px-3 py-1.5 flex items-center gap-2.5 pointer-events-auto text-xs">
-      <span class="font-bold text-sky-300 tracking-tight hidden sm:inline">NOVAVERSE</span>
-      <span id="coin-display" class="font-bold text-emerald-300">💰 150 C</span>
-      <span id="cps-display" class="text-[10px] text-slate-300 hidden sm:inline">(+0/초)</span>
-      <span id="point-display" class="font-bold text-pink-300">🎟️ 1,000 P</span>
-      <span id="orb-counter" class="text-amber-300 font-semibold">⚡ 0/8</span>
-      <span id="fps-counter" class="text-[10px] text-slate-400 hidden md:inline">60 FPS</span>
-      <span id="cam-mode-label" class="hidden">3인칭 360°</span>
-      <span id="mult-display" class="hidden">x1.0</span>
+  <!-- Icon-Only Top Bar (Clean, No Clutter Text) -->
+  <div class="fixed top-3 left-3 right-3 z-20 flex items-start justify-between pointer-events-none">
+    <!-- Top-Left Circular System Icons + Minimal Counters -->
+    <div class="flex flex-col gap-2 pointer-events-auto">
+      <div class="glass-panel rounded-full p-1 flex items-center gap-1">
+        <button id="btn-open-drawer" class="hud-btn w-9 h-9 rounded-full flex items-center justify-center text-slate-100 relative" title="전체 메뉴">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-sky-400"></span>
+        </button>
+        <button id="btn-open-home" class="hud-btn w-9 h-9 rounded-full flex items-center justify-center text-slate-100" title="홈 허브">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h3v-6h6v6h3a1 1 0 001-1V10"/></svg>
+        </button>
+        <button id="btn-toggle-chat" class="hud-btn w-9 h-9 rounded-full flex items-center justify-center text-slate-100" title="채팅 열기/닫기">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+        </button>
+        <button id="btn-sound" class="hud-btn w-9 h-9 rounded-full flex items-center justify-center text-sm" title="사운드">🔇</button>
+        <button id="btn-toggle-settings" class="hud-btn w-9 h-9 rounded-full flex items-center justify-center text-slate-100" title="환경 설정">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+
+      <!-- Minimal Icon + Number Counters (No words) -->
+      <div class="flex flex-col gap-1 pl-1 text-xs font-bold drop-shadow">
+        <div class="flex items-center gap-1.5 text-emerald-300"><span>🪙</span><span id="coin-display">150</span></div>
+        <div class="flex items-center gap-1.5 text-pink-300"><span>🎟️</span><span id="point-display">1,000</span></div>
+        <div class="flex items-center gap-1.5 text-amber-300"><span>⚡</span><span id="orb-counter">0/8</span></div>
+        <div class="flex items-center gap-1.5 text-sky-300 text-[11px]"><span>🌧️</span><span id="event-timer">25s</span></div>
+      </div>
     </div>
 
-    <!-- Compact Icon & Setting Bar -->
-    <div class="glass-panel rounded-full p-1 flex items-center gap-0.5 pointer-events-auto">
-      <button id="btn-env-cycle" class="hud-btn px-2.5 py-1 rounded-full text-xs font-medium" title="조명 전환 (낮/노을/네온)">☀️ 낮</button>
-      <button id="btn-quality" class="hud-btn active px-2.5 py-1 rounded-full text-xs font-medium" title="화질 전환">HD</button>
-      <button id="btn-avatar-color" class="hud-btn px-2 py-1 rounded-full text-xs" title="아바타 색상 변경">🎨</button>
-      <button id="btn-shiftlock" class="hud-btn px-2.5 py-1 rounded-full text-xs font-medium" title="시점 고정">시점고정</button>
-      <button id="btn-reset-cam" class="hud-btn px-2 py-1 rounded-full text-xs" title="위치/카메라 초기화">↺</button>
-      <button id="btn-sound" class="hud-btn px-2 py-1 rounded-full text-xs" title="효과음">🔇</button>
+    <!-- Top-Right Compact Action Icons -->
+    <div class="glass-panel rounded-full p-1 flex items-center gap-1 pointer-events-auto">
+      <button id="btn-open-rank" class="hud-btn w-9 h-9 rounded-full flex items-center justify-center text-sm" title="실시간 랭킹">🏆</button>
+      <button id="btn-avatar-color" class="hud-btn w-9 h-9 rounded-full flex items-center justify-center text-sm" title="아바타 스튜디오">🎨</button>
+      <button id="btn-toggle-spawn" class="hud-btn w-9 h-9 rounded-full flex items-center justify-center text-sm" title="4D 소품 소환">✨</button>
+      <button id="btn-gift-shop" class="hud-btn w-9 h-9 rounded-full flex items-center justify-center text-sm relative" title="기프티콘 상점">
+        <span>🎁</span>
+        <span id="gift-count-label" class="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-pink-500 text-[9px] font-bold text-white flex items-center justify-center">0</span>
+      </button>
+      <button id="btn-world-toggle" class="hud-btn w-9 h-9 rounded-full flex items-center justify-center text-sm" title="광장 ↔ 우주 저중력">🌍</button>
     </div>
+
+    <!-- Hidden telemetry nodes kept for state sync -->
+    <span id="cps-display" class="hidden"></span>
+    <span id="fps-counter" class="hidden"></span>
+    <span id="cam-mode-label" class="hidden"></span>
+    <span id="mult-display" class="hidden"></span>
+  </div>
+
+  <!-- Settings Popover (Hidden until ⚙️ clicked) -->
+  <div id="settings-popover" class="fixed top-14 left-3 z-30 hidden glass-panel rounded-2xl p-2 flex flex-col gap-1 w-36 border border-white/15">
+    <button id="btn-env-cycle" class="hud-btn px-3 py-1.5 rounded-xl text-xs font-medium text-left">☀️ 낮</button>
+    <button id="btn-quality" class="hud-btn active px-3 py-1.5 rounded-xl text-xs font-medium text-left">HD 초고화질</button>
+    <button id="btn-shiftlock" class="hud-btn px-3 py-1.5 rounded-xl text-xs font-medium text-left">🎯 시점고정</button>
+    <button id="btn-reset-cam" class="hud-btn px-3 py-1.5 rounded-xl text-xs font-medium text-left">↺ 위치 초기화</button>
   </div>
 
   <!-- 3D Projected Speech Bubble -->
@@ -116,6 +148,223 @@
     <button id="btn-drive-toggle" class="hud-btn glass-panel px-4 py-2 rounded-full text-xs font-bold text-amber-200 border border-amber-400/50 shadow-lg">
       🚗 탑승하기 (F)
     </button>
+  </div>
+
+  <!-- Left Slide Side Drawer (Clean White Theme + Large Explicit Typography) -->
+  <div id="side-drawer" class="fixed inset-0 z-50 hidden">
+    <div id="drawer-backdrop" class="absolute inset-0 bg-slate-900/40 backdrop-blur-xs"></div>
+    <aside class="relative w-80 max-w-[85vw] h-full bg-white text-slate-900 border-r border-slate-200 flex flex-col p-5 overflow-y-auto shadow-2xl">
+      <!-- Profile Header -->
+      <div class="flex items-center justify-between pb-4 border-b border-slate-200">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-full bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center font-extrabold text-lg text-white shadow">N</div>
+          <div>
+            <div class="text-base font-extrabold text-slate-900 flex items-center gap-2">플레이어 <span id="drawer-rb-badge" class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold">환생 0</span></div>
+            <div class="text-xs text-slate-500 font-medium">@nova_player</div>
+          </div>
+        </div>
+        <button id="btn-close-drawer" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-sm font-bold text-slate-600">✕</button>
+      </div>
+
+      <!-- Dual Wallet Card -->
+      <div class="mt-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+        <div class="space-y-1 text-sm">
+          <div class="flex items-center gap-2 font-extrabold text-slate-900"><span>🪙</span><span id="drawer-coin-val">150</span></div>
+          <div class="flex items-center gap-2 font-extrabold text-indigo-600"><span>🎟️</span><span id="drawer-point-val">1,000</span></div>
+        </div>
+        <button id="btn-drawer-mission" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-200 hover:bg-slate-300 text-slate-900">+500 P 적립</button>
+      </div>
+
+      <!-- Menu Navigation List (Large & Clean) -->
+      <nav class="mt-4 flex-1 space-y-1 text-[15px] font-semibold text-slate-800">
+        <button id="nav-continue" class="w-full px-3 py-3 rounded-xl flex items-center gap-3.5 text-left hover:bg-slate-100 bg-sky-50 text-sky-700 font-bold">
+          <span class="text-lg">▶️</span><span>계속 플레이</span>
+        </button>
+        <button id="nav-home" class="w-full px-3 py-3 rounded-xl flex items-center gap-3.5 text-left hover:bg-slate-100">
+          <span class="text-lg">🏠</span><span>홈 허브</span>
+        </button>
+        <button id="nav-growth" class="w-full px-3 py-3 rounded-xl flex items-center gap-3.5 text-left hover:bg-slate-100">
+          <span class="text-lg">🏭</span><span>성장 · 1억 챌린지</span>
+        </button>
+        <button id="nav-avatar" class="w-full px-3 py-3 rounded-xl flex items-center gap-3.5 text-left hover:bg-slate-100">
+          <span class="text-lg">🎨</span><span>아바타 꾸미기</span>
+        </button>
+        <button id="nav-inventory" class="w-full px-3 py-3 rounded-xl flex items-center justify-between text-left hover:bg-slate-100">
+          <span class="flex items-center gap-3.5"><span class="text-lg">🎒</span><span>인벤토리 · 쿠폰함</span></span>
+          <span id="drawer-coupon-badge" class="px-2 py-0.5 rounded-full bg-indigo-600 text-white text-xs font-bold">0</span>
+        </button>
+        <button id="nav-rank" class="w-full px-3 py-3 rounded-xl flex items-center gap-3.5 text-left hover:bg-slate-100">
+          <span class="text-lg">🏆</span><span>실시간 랭킹</span>
+        </button>
+        <button id="nav-spawn" class="w-full px-3 py-3 rounded-xl flex items-center gap-3.5 text-left hover:bg-slate-100">
+          <span class="text-lg">✨</span><span>만들기 · 4D 소품</span>
+        </button>
+        <div class="border-t border-slate-200 my-2.5"></div>
+        <button id="nav-settings" class="w-full px-3 py-3 rounded-xl flex items-center justify-between text-left hover:bg-slate-100">
+          <span class="flex items-center gap-3.5"><span class="text-lg">⚙️</span><span>설정</span></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+        </button>
+        <button id="nav-safety" class="w-full px-3 py-3 rounded-xl flex items-center gap-3.5 text-left hover:bg-slate-100 text-slate-600">
+          <span class="text-lg">🛡️</span><span>도움말 및 안전</span>
+        </button>
+      </nav>
+    </aside>
+  </div>
+
+  <!-- Home Hub Overlay (Clean White Theme + Big Bold Headings) -->
+  <div id="home-hub" class="fixed inset-0 z-45 hidden bg-white text-slate-900 flex-col">
+    <!-- Top Header -->
+    <div class="px-4 py-3.5 border-b border-slate-200 flex items-center justify-between bg-white">
+      <div class="flex items-center gap-3">
+        <button id="btn-home-drawer" class="w-10 h-10 rounded-full hover:bg-slate-100 flex items-center justify-center text-xl text-slate-800">☰</button>
+        <span class="font-black text-xl tracking-tight text-slate-900">NOVAVERSE</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <div class="px-3 py-1.5 rounded-full bg-slate-100 text-sm font-extrabold text-slate-900 flex items-center gap-1.5">🪙 <span id="home-coin-val">150</span></div>
+        <button id="btn-close-home" class="px-4 py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-xs font-bold text-white shadow">3D 플레이</button>
+      </div>
+    </div>
+
+    <!-- Category Tabs -->
+    <div class="px-5 pt-2.5 flex gap-6 border-b border-slate-200 text-sm font-bold bg-white">
+      <button id="htab-rec" class="pb-2.5 border-b-2 border-slate-900 text-slate-900">추천</button>
+      <button id="htab-chart" class="pb-2.5 border-b-2 border-transparent text-slate-400">차트</button>
+      <button id="htab-event" class="pb-2.5 border-b-2 border-transparent text-slate-400">이벤트 <span class="ml-1 px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-xs">신규</span></button>
+    </div>
+
+    <!-- Scrollable Home Feed -->
+    <div class="flex-1 overflow-y-auto p-5 space-y-6 max-w-2xl w-full mx-auto bg-white">
+      <!-- Big Bold Promo Card -->
+      <div class="rounded-3xl p-5 bg-slate-100 flex items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-black text-slate-900 leading-snug">출석 미션을 완료하고<br/>무료 포인트를 받으세요</h2>
+          <p class="text-sm text-slate-600 mt-1.5">잠깐이면 됩니다. 기프티콘 교환에 바로 쓰세요.</p>
+          <button id="btn-home-claim" class="mt-3.5 px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white text-sm font-bold shadow-sm">계속하기 (+500 P)</button>
+        </div>
+        <div class="text-5xl shrink-0">🎁</div>
+      </div>
+
+      <!-- Social Quick Actions -->
+      <div class="flex items-center gap-5 py-1">
+        <button id="btn-home-invite" class="flex flex-col items-center gap-1.5">
+          <div class="w-14 h-14 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-2xl">👥</div>
+          <span class="text-xs font-bold text-slate-700">친구 추가</span>
+        </button>
+        <button id="btn-home-share" class="flex flex-col items-center gap-1.5">
+          <div class="w-14 h-14 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-2xl">🔗</div>
+          <span class="text-xs font-bold text-slate-700">링크 공유</span>
+        </button>
+        <div class="text-sm text-slate-600 leading-snug">
+          <strong class="text-slate-900 font-extrabold">같이 플레이해요!</strong><br/>먼저 친구를 초대해 보세요.
+        </div>
+      </div>
+
+      <!-- World Cards with Big Bold Section Title -->
+      <div>
+        <h3 class="text-xl font-black text-slate-900 mb-3">이런 건 어떠세요</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <button id="card-world-plaza" class="rounded-2xl overflow-hidden bg-slate-50 border border-slate-200 hover:border-indigo-400 text-left transition">
+            <div class="h-28 bg-gradient-to-br from-sky-400 to-indigo-600 flex items-center justify-center text-4xl">🌍</div>
+            <div class="p-3">
+              <div class="text-sm font-extrabold text-slate-900">네온 중앙 광장</div>
+              <div class="text-xs font-semibold text-slate-500 mt-0.5">👍 96% • 타이쿤·오비</div>
+            </div>
+          </button>
+          <button id="card-world-space" class="rounded-2xl overflow-hidden bg-slate-50 border border-slate-200 hover:border-indigo-400 text-left transition">
+            <div class="h-28 bg-gradient-to-br from-purple-500 to-slate-800 flex items-center justify-center text-4xl">🚀</div>
+            <div class="p-3">
+              <div class="text-sm font-extrabold text-slate-900">우주 저중력 존</div>
+              <div class="text-xs font-semibold text-slate-500 mt-0.5">👍 94% • 2배 점프</div>
+            </div>
+          </button>
+          <button id="card-world-car" class="rounded-2xl overflow-hidden bg-slate-50 border border-slate-200 hover:border-indigo-400 text-left transition">
+            <div class="h-28 bg-gradient-to-br from-amber-400 to-rose-500 flex items-center justify-center text-4xl">🚗</div>
+            <div class="p-3">
+              <div class="text-sm font-extrabold text-slate-900">호버카 드라이브</div>
+              <div class="text-xs font-semibold text-slate-500 mt-0.5">👍 92% • 즉시 소환</div>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom App Nav -->
+    <div class="px-6 py-2.5 border-t border-slate-200 bg-white flex items-center justify-around text-xs font-bold">
+      <button id="hnav-home" class="flex flex-col items-center gap-0.5 text-slate-900"><span class="text-lg">🏠</span><span>홈</span></button>
+      <button id="hnav-chat" class="flex flex-col items-center gap-0.5 text-slate-400"><span class="text-lg">💬</span><span>채팅</span></button>
+      <button id="hnav-me" class="flex flex-col items-center gap-0.5 text-slate-400"><span class="text-lg">🎨</span><span>나</span></button>
+    </div>
+  </div>
+
+  <!-- Safety & Legal Compliance Modal -->
+  <div id="safety-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+    <div class="glass-panel rounded-3xl w-full max-w-sm p-5 border border-emerald-400/30 text-slate-100">
+      <div class="flex items-center justify-between pb-3 border-b border-white/10">
+        <h2 class="text-sm font-bold text-white">🛡️ 안전 및 공정 운영 안내</h2>
+        <button id="btn-close-safety" class="hud-btn w-7 h-7 rounded-full bg-white/10 text-xs">✕</button>
+      </div>
+      <ul class="mt-3 space-y-2 text-xs text-slate-300 leading-relaxed">
+        <li>• <strong class="text-white">독자 IP 설계:</strong> 자체 캐릭터·UI·브랜드로 타사 지식재산권을 침해하지 않습니다.</li>
+        <li>• <strong class="text-white">이중 재화 분리:</strong> 게임 코인(C)과 비게임 활동 포인트(P)를 분리 운영합니다.</li>
+        <li>• <strong class="text-white">확률 투명 공개:</strong> 3D 펫 등급별 확률(55% / 30% / 15%)을 사전 고지합니다.</li>
+        <li>• <strong class="text-white">채팅 자동 필터:</strong> 비속어 및 유해 표현은 실시간으로 마스킹됩니다.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Live Leaderboard Modal -->
+  <div id="rank-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/65 backdrop-blur-sm p-4">
+    <div class="glass-panel rounded-3xl w-full max-w-sm p-5 border border-amber-400/30 text-slate-100">
+      <div class="flex items-center justify-between pb-3 border-b border-white/10">
+        <div>
+          <h2 class="text-base font-bold text-white">🏆 실시간 1억 레이스 랭킹</h2>
+          <p class="text-[11px] text-slate-300 mt-0.5">가장 먼저 1억 코인을 달성해 보세요</p>
+        </div>
+        <button id="btn-close-rank" class="hud-btn w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-xs font-bold">✕</button>
+      </div>
+      <div id="rank-list" class="mt-3 space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- Avatar Editor Bottom Sheet (Clean White Theme + Top 56% stays 3D live view!) -->
+  <div id="avatar-modal" class="fixed bottom-0 left-0 right-0 z-40 hidden pointer-events-none">
+    <div class="bg-white rounded-t-3xl w-full max-w-2xl mx-auto p-5 border-t border-slate-200 text-slate-900 pointer-events-auto shadow-2xl max-h-[46vh] overflow-y-auto">
+      <div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto mb-3"></div>
+      <div class="flex items-center justify-between pb-2.5 border-b border-slate-200">
+        <h2 class="text-lg font-black text-slate-900">아바타 꾸미기</h2>
+        <button id="btn-close-avatar" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-sm font-bold text-slate-700">✕</button>
+      </div>
+
+      <div class="grid grid-cols-4 gap-2 mt-3">
+        <button id="btn-col-0" class="py-2.5 rounded-xl text-xs font-bold bg-sky-100 text-sky-700 hover:bg-sky-200">스카이</button>
+        <button id="btn-col-1" class="py-2.5 rounded-xl text-xs font-bold bg-rose-100 text-rose-700 hover:bg-rose-200">로즈</button>
+        <button id="btn-col-2" class="py-2.5 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-700 hover:bg-emerald-200">에메랄드</button>
+        <button id="btn-col-3" class="py-2.5 rounded-xl text-xs font-bold bg-amber-100 text-amber-700 hover:bg-amber-200">골드</button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 mt-3">
+        <button id="btn-acc-wings" class="p-3 rounded-2xl bg-slate-100 hover:bg-slate-200 flex flex-col items-center gap-1 text-xs">
+          <span class="text-2xl">🪽</span>
+          <span class="font-bold text-slate-900">날개</span>
+          <span id="acc-wings-state" class="text-[11px] font-semibold text-slate-500">해제</span>
+        </button>
+        <button id="btn-acc-goggles" class="p-3 rounded-2xl bg-slate-100 hover:bg-slate-200 flex flex-col items-center gap-1 text-xs">
+          <span class="text-2xl">🕶️</span>
+          <span class="font-bold text-slate-900">고글</span>
+          <span id="acc-goggles-state" class="text-[11px] font-semibold text-slate-500">해제</span>
+        </button>
+        <button id="btn-acc-headset" class="p-3 rounded-2xl bg-slate-100 hover:bg-slate-200 flex flex-col items-center gap-1 text-xs">
+          <span class="text-2xl">🎧</span>
+          <span class="font-bold text-slate-900">헤드셋</span>
+          <span id="acc-headset-state" class="text-[11px] font-semibold text-slate-500">해제</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 mt-3">
+        <button id="btn-emote-dance" class="py-2.5 rounded-xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700">💃 댄스</button>
+        <button id="btn-emote-wave" class="py-2.5 rounded-xl text-sm font-bold bg-slate-900 text-white hover:bg-slate-800">👋 손인사</button>
+      </div>
+    </div>
   </div>
 
   <!-- Growth & Tycoon Modal (Opened from bottom dock) -->
@@ -209,29 +458,29 @@
     <div class="glass-panel rounded-full px-4 py-1.5 text-xs font-medium text-sky-200 border border-sky-400/30"></div>
   </div>
 
-  <!-- Clean Bottom Dock + Subtle Controls -->
-  <div class="fixed bottom-3 left-3 right-3 z-20 flex items-end justify-between gap-2 pointer-events-none">
+  <!-- Collapsible Chat Bar (Hidden until 💬 tapped) -->
+  <div id="chat-bar" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 hidden pointer-events-auto glass-panel rounded-full px-2.5 py-1.5 items-center gap-1.5 w-64 sm:w-80">
+    <input id="chat-input" type="text" maxlength="40" placeholder="메시지..." class="bg-transparent text-xs text-white placeholder-slate-400 outline-none flex-1 px-2" />
+    <button id="btn-chat-send" class="hud-btn w-7 h-7 rounded-full bg-sky-500/40 text-sky-100 flex items-center justify-center text-xs">➤</button>
+  </div>
+
+  <!-- Clean Bottom Controls (Icon-Only Sprint & Jump, Translucent Joystick) -->
+  <div class="fixed bottom-4 left-4 right-4 z-20 flex items-end justify-between pointer-events-none">
     <!-- Subtle Virtual Joystick -->
-    <div class="pointer-events-auto opacity-75 hover:opacity-100 transition-opacity">
-      <div id="joystick-zone" aria-label="이동 조이스틱" style="width:92px;height:92px;">
+    <div class="pointer-events-auto opacity-70 hover:opacity-100 transition-opacity">
+      <div id="joystick-zone" aria-label="이동" style="width:94px;height:94px;">
         <div id="joystick-knob" style="width:38px;height:38px;"></div>
       </div>
     </div>
 
-    <!-- Single Slim Center Dock (Chat + 3 Menu Triggers) -->
-    <div class="pointer-events-auto glass-panel rounded-full px-2 py-1.5 flex items-center gap-1.5 max-w-[92vw]">
-      <input id="chat-input" type="text" maxlength="40" placeholder="채팅 입력..." class="bg-transparent text-xs text-white placeholder-slate-400 outline-none w-24 sm:w-44 px-2" />
-      <button id="btn-chat-send" class="hud-btn px-2 py-1 rounded-full text-[11px] font-semibold bg-sky-500/30 text-sky-200">전송</button>
-      <div class="w-px h-4 bg-white/15"></div>
-      <button id="btn-open-growth" class="hud-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-200">🏭 성장</button>
-      <button id="btn-toggle-spawn" class="hud-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-500/20 text-sky-200">✨ 소환</button>
-      <button id="btn-gift-shop" class="hud-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-pink-500/20 text-pink-200">🎁 상점 <span id="gift-count-label" class="text-[10px] opacity-80">0</span></button>
-    </div>
-
-    <!-- Subtle Action Buttons -->
-    <div class="pointer-events-auto flex flex-col items-end gap-1.5 opacity-80 hover:opacity-100 transition-opacity">
-      <button id="btn-sprint" class="hud-btn glass-panel px-3 py-1 rounded-full text-[11px] font-semibold text-slate-200">⚡ 달리기</button>
-      <button id="btn-jump" class="hud-btn w-13 h-13 w-12 h-12 rounded-full bg-sky-500/65 border border-sky-300/40 shadow-lg flex items-center justify-center font-bold text-xs text-white backdrop-blur-md">점프</button>
+    <!-- Icon-Only Sprint & Jump Circles (Roblox-style) -->
+    <div class="pointer-events-auto flex flex-col items-center gap-2.5 opacity-85 hover:opacity-100 transition-opacity">
+      <button id="btn-sprint" class="hud-btn w-11 h-11 rounded-full bg-slate-900/55 border border-amber-400/50 backdrop-blur-md flex items-center justify-center text-amber-300 shadow-lg" title="달리기">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+      </button>
+      <button id="btn-jump" class="hud-btn w-14 h-14 rounded-full bg-slate-900/55 border border-white/30 backdrop-blur-md flex items-center justify-center text-white shadow-xl" title="점프">
+        <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M12 4l-7 7h4v8h6v-8h4l-7-7z"/></svg>
+      </button>
     </div>
   </div>
 
@@ -276,7 +525,17 @@
         rebirthCost: 10000,
         rebirthMult: 1.0,
         myCoupons: [],
-        giftTab: 'buy'
+        giftTab: 'buy',
+        accWings: false,
+        accGoggles: false,
+        accHeadset: false,
+        emoteType: null,
+        emoteUntil: 0,
+        lowGravity: false,
+        portalCooldown: 0,
+        nextRainAt: 25,
+        comboCount: 0,
+        comboUntil: 0
       };
 
       const keys = {};
@@ -290,6 +549,7 @@
       const tycoonBuildings = [];
       const particles = [];
       const npcs = [];
+      const rainCoins = [];
 
       // --- Web Audio Synthesizer (No external audio files) ---
       let audioCtx = null;
@@ -745,8 +1005,67 @@
       const crownMesh = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.28, 6), crownMat);
       crownMesh.position.set(0, 0.45, 0);
       crownMesh.visible = false;
-      headGroup.add(headMesh, visorMesh, eyeL, eyeR, crownMesh);
+
+      // Accessory 1: Neon Visor Goggles
+      const gogglesMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(0.54, 0.14, 0.22),
+        new THREE.MeshStandardMaterial({ color: 0xec4899, emissive: 0xdb2777, emissiveIntensity: 0.9, roughness: 0.1, metalness: 0.8 })
+      );
+      gogglesMesh.position.set(0, 0.05, -0.26);
+      gogglesMesh.visible = false;
+
+      // Accessory 2: Cyber Headset
+      const headsetGroup = new THREE.Group();
+      const hsBand = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.04, 8, 24, Math.PI), darkMetalMat);
+      const hsEarL = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.08, 16), accentSuitMat);
+      hsEarL.rotation.z = Math.PI / 2;
+      hsEarL.position.set(-0.36, 0, 0);
+      const hsEarR = hsEarL.clone();
+      hsEarR.position.x = 0.36;
+      headsetGroup.add(hsBand, hsEarL, hsEarR);
+      headsetGroup.visible = false;
+
+      // Accessory 3: Hologram Wings (Attached to Torso back)
+      const wingsGroup = new THREE.Group();
+      wingsGroup.position.set(0, 1.38, 0.34);
+      const wingMat = new THREE.MeshStandardMaterial({
+        color: 0x38bdf8,
+        emissive: 0x0284c7,
+        emissiveIntensity: 0.9,
+        transparent: true,
+        opacity: 0.78,
+        roughness: 0.15,
+        side: THREE.DoubleSide
+      });
+      const wingL = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.48, 0.04), wingMat);
+      wingL.position.set(-0.52, 0.12, 0.08);
+      wingL.rotation.z = 0.28;
+      wingL.rotation.y = -0.35;
+      const wingR = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.48, 0.04), wingMat);
+      wingR.position.set(0.52, 0.12, 0.08);
+      wingR.rotation.z = -0.28;
+      wingR.rotation.y = 0.35;
+      wingsGroup.add(wingL, wingR);
+      wingsGroup.visible = false;
+      avatarGroup.add(wingsGroup);
+
+      headGroup.add(headMesh, visorMesh, eyeL, eyeR, crownMesh, gogglesMesh, headsetGroup);
       avatarGroup.add(headGroup);
+
+      // --- 3D World Portal Gate (Plaza <-> Low-Gravity Space Zone) ---
+      const portalPos = new THREE.Vector3(-11, 2.0, -12);
+      const portalGroup = new THREE.Group();
+      portalGroup.position.copy(portalPos);
+      const portalRing = new THREE.Mesh(
+        new THREE.TorusGeometry(2.0, 0.18, 16, 48),
+        new THREE.MeshStandardMaterial({ color: 0xa855f7, emissive: 0x9333ea, emissiveIntensity: 1.6, roughness: 0.2, metalness: 0.8 })
+      );
+      const portalCore = new THREE.Mesh(
+        new THREE.CircleGeometry(1.85, 32),
+        new THREE.MeshBasicMaterial({ color: 0x6366f1, transparent: true, opacity: 0.45, side: THREE.DoubleSide })
+      );
+      portalGroup.add(portalRing, portalCore);
+      scene.add(portalGroup);
 
       // Limbs (Pivoted at shoulder/hip)
       function makeLimb(rTop, rBot, len, mat) {
@@ -895,7 +1214,7 @@
       }
 
       function updateEconomyUI() {
-        document.getElementById('coin-display').textContent = '💰 ' + formatCoins(state.coins) + ' C';
+        document.getElementById('coin-display').textContent = formatCoins(state.coins);
         document.getElementById('cps-display').textContent = '(+' + formatCoins(getCPS()) + '/초)';
         document.getElementById('mult-display').textContent = 'x' + getTotalMult().toFixed(1);
         document.getElementById('gen-cost-label').textContent = 'Lv.' + state.genLevel + ' • 비용 ' + formatCoins(state.genCost) + ' C';
@@ -912,8 +1231,18 @@
 
         const rbBtn = document.getElementById('btn-rebirth');
         rbBtn.classList.toggle('opacity-60', state.coins < state.rebirthCost);
-        document.getElementById('point-display').textContent = '🎟️ ' + formatCoins(state.activityPoints) + ' P';
+        document.getElementById('point-display').textContent = formatCoins(state.activityPoints);
         document.getElementById('gift-count-label').textContent = state.myCoupons.length;
+        const dc = document.getElementById('drawer-coin-val');
+        const dp = document.getElementById('drawer-point-val');
+        const drb = document.getElementById('drawer-rb-badge');
+        const dcp = document.getElementById('drawer-coupon-badge');
+        const hc = document.getElementById('home-coin-val');
+        if (dc) dc.textContent = formatCoins(state.coins);
+        if (dp) dp.textContent = formatCoins(state.activityPoints);
+        if (drb) drb.textContent = '환생 ' + state.rebirths;
+        if (dcp) dcp.textContent = state.myCoupons.length;
+        if (hc) hc.textContent = formatCoins(state.coins);
         const modalBal = document.getElementById('modal-coin-balance');
         if (modalBal) modalBal.textContent = formatCoins(state.activityPoints) + ' P';
       }
@@ -1000,7 +1329,11 @@
             rebirths: state.rebirths,
             rebirthCost: state.rebirthCost,
             rebirthMult: state.rebirthMult,
-            myCoupons: state.myCoupons
+            myCoupons: state.myCoupons,
+            avatarColorIdx: state.avatarColorIdx,
+            accWings: state.accWings,
+            accGoggles: state.accGoggles,
+            accHeadset: state.accHeadset
           };
           localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
         } catch (e) {}
@@ -1027,6 +1360,11 @@
           if (typeof d.rebirthCost === 'number') state.rebirthCost = d.rebirthCost;
           if (typeof d.rebirthMult === 'number') state.rebirthMult = d.rebirthMult;
           if (Array.isArray(d.myCoupons)) state.myCoupons = d.myCoupons;
+          if (typeof d.avatarColorIdx === 'number') state.avatarColorIdx = d.avatarColorIdx;
+          if (typeof d.accWings === 'boolean') state.accWings = d.accWings;
+          if (typeof d.accGoggles === 'boolean') state.accGoggles = d.accGoggles;
+          if (typeof d.accHeadset === 'boolean') state.accHeadset = d.accHeadset;
+          syncAvatarVisuals();
           if (typeof d.petCount === 'number' && d.petCount > 0) {
             for (let p = 0; p < Math.min(d.petCount, 8); p++) {
               const petMesh = new THREE.Mesh(
@@ -1204,11 +1542,144 @@
 
       const growthModal = document.getElementById('growth-modal');
       const spawnPopover = document.getElementById('spawn-popover');
-      document.getElementById('btn-open-growth').addEventListener('click', function () {
-        spawnPopover.classList.add('hidden');
+      const settingsPopover = document.getElementById('settings-popover');
+      const chatBar = document.getElementById('chat-bar');
+
+      document.getElementById('btn-toggle-settings').addEventListener('click', function () {
+        settingsPopover.classList.toggle('hidden');
+      });
+      document.getElementById('btn-toggle-chat').addEventListener('click', function () {
+        const isHidden = chatBar.classList.contains('hidden');
+        chatBar.classList.toggle('hidden', !isHidden);
+        chatBar.classList.toggle('flex', isHidden);
+        if (isHidden) chatInput.focus();
+      });
+
+      const sideDrawer = document.getElementById('side-drawer');
+      const homeHub = document.getElementById('home-hub');
+      const safetyModal = document.getElementById('safety-modal');
+
+      function openDrawer() {
+        updateEconomyUI();
+        sideDrawer.classList.remove('hidden');
+      }
+      function closeDrawer() {
+        sideDrawer.classList.add('hidden');
+      }
+      function openHome() {
+        closeDrawer();
+        updateEconomyUI();
+        homeHub.classList.remove('hidden');
+        homeHub.classList.add('flex');
+      }
+      function closeHome() {
+        homeHub.classList.add('hidden');
+        homeHub.classList.remove('flex');
+      }
+
+      document.getElementById('btn-open-drawer').addEventListener('click', openDrawer);
+      document.getElementById('btn-home-drawer').addEventListener('click', openDrawer);
+      document.getElementById('btn-close-drawer').addEventListener('click', closeDrawer);
+      document.getElementById('drawer-backdrop').addEventListener('click', closeDrawer);
+      document.getElementById('btn-open-home').addEventListener('click', openHome);
+      document.getElementById('btn-close-home').addEventListener('click', closeHome);
+
+      document.getElementById('btn-drawer-mission').addEventListener('click', function () {
+        document.getElementById('btn-mission-p').click();
+      });
+      document.getElementById('btn-home-claim').addEventListener('click', function () {
+        document.getElementById('btn-mission-p').click();
+      });
+
+      document.getElementById('nav-continue').addEventListener('click', function () { closeDrawer(); closeHome(); });
+      document.getElementById('nav-home').addEventListener('click', openHome);
+      document.getElementById('nav-growth').addEventListener('click', function () {
+        closeDrawer();
         growthModal.classList.remove('hidden');
         growthModal.classList.add('flex');
         updateEconomyUI();
+      });
+      document.getElementById('nav-avatar').addEventListener('click', function () {
+        closeDrawer(); closeHome();
+        document.getElementById('btn-avatar-color').click();
+      });
+      document.getElementById('nav-inventory').addEventListener('click', function () {
+        closeDrawer();
+        state.giftTab = 'inv';
+        giftModal.classList.remove('hidden');
+        giftModal.classList.add('flex');
+        renderGiftModal();
+      });
+      document.getElementById('nav-rank').addEventListener('click', function () {
+        closeDrawer();
+        document.getElementById('btn-open-rank').click();
+      });
+      document.getElementById('nav-spawn').addEventListener('click', function () {
+        closeDrawer(); closeHome();
+        spawnPopover.classList.remove('hidden');
+      });
+      document.getElementById('nav-settings').addEventListener('click', function () {
+        closeDrawer(); closeHome();
+        settingsPopover.classList.remove('hidden');
+      });
+      document.getElementById('nav-safety').addEventListener('click', function () {
+        closeDrawer();
+        safetyModal.classList.remove('hidden');
+        safetyModal.classList.add('flex');
+      });
+      document.getElementById('btn-close-safety').addEventListener('click', function () {
+        safetyModal.classList.add('hidden');
+        safetyModal.classList.remove('flex');
+      });
+
+      // Home Hub World Teleport Cards & Social Buttons
+      document.getElementById('card-world-plaza').addEventListener('click', function () {
+        closeHome();
+        if (state.lowGravity) toggleWorldGravity();
+        player.pos.set(0, 0, 5);
+        showToast('🌍 네온 중앙 광장으로 이동했습니다');
+      });
+      document.getElementById('card-world-space').addEventListener('click', function () {
+        closeHome();
+        if (!state.lowGravity) toggleWorldGravity();
+        player.pos.set(-9, 1, -10);
+      });
+      document.getElementById('card-world-car').addEventListener('click', function () {
+        closeHome();
+        spawnHoverCar();
+      });
+      document.getElementById('btn-home-invite').addEventListener('click', function () {
+        showToast('초대 링크가 복사되었습니다! 친구에게 공유해 보세요');
+      });
+      document.getElementById('btn-home-share').addEventListener('click', function () {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(window.location.href).catch(function () {});
+          }
+        } catch (e) {}
+        showToast('게임 URL이 클립보드에 복사되었습니다');
+      });
+      document.getElementById('hnav-home').addEventListener('click', openHome);
+      document.getElementById('hnav-chat').addEventListener('click', function () {
+        closeHome();
+        chatBar.classList.remove('hidden');
+        chatBar.classList.add('flex');
+        chatInput.focus();
+      });
+      document.getElementById('hnav-me').addEventListener('click', function () {
+        closeHome();
+        document.getElementById('btn-avatar-color').click();
+      });
+      ['htab-rec', 'htab-chart', 'htab-event'].forEach(function (tid) {
+        document.getElementById(tid).addEventListener('click', function () {
+          ['htab-rec', 'htab-chart', 'htab-event'].forEach(function (x) {
+            const el = document.getElementById(x);
+            el.classList.toggle('border-slate-900', x === tid);
+            el.classList.toggle('text-slate-900', x === tid);
+            el.classList.toggle('border-transparent', x !== tid);
+            el.classList.toggle('text-slate-400', x !== tid);
+          });
+        });
       });
       document.getElementById('btn-close-growth').addEventListener('click', function () {
         growthModal.classList.add('hidden');
@@ -1239,13 +1710,33 @@
 
       updateEconomyUI();
 
-      // --- 4D-style Interactive Object Spawner ---
+      // --- 4D-style Interactive Object Spawner (Max 6 active objects to prevent lag) ---
+      const MAX_SPAWNS = 6;
+      function enforceSpawnLimit() {
+        while (dynamicObjects.length >= MAX_SPAWNS) {
+          const oldest = dynamicObjects.shift();
+          if (oldest) {
+            if (state.drivingCar === oldest.mesh) {
+              state.drivingCar = null;
+              state.carSpeed = 0;
+              avatarGroup.visible = true;
+            }
+            scene.remove(oldest.mesh);
+            if (oldest.type === 'bounce') {
+              const idx = bouncePads.findIndex(function (b) { return b.mesh === oldest.mesh; });
+              if (idx !== -1) bouncePads.splice(idx, 1);
+            }
+          }
+        }
+      }
+
       function getSpawnPos() {
         const forward = new THREE.Vector3(-Math.sin(player.yaw), 0, -Math.cos(player.yaw));
         return player.pos.clone().add(forward.multiplyScalar(3.2));
       }
 
       function spawnHoverCar() {
+        enforceSpawnLimit();
         const pos = getSpawnPos();
         const car = new THREE.Group();
         const chassis = new THREE.Mesh(
@@ -1286,18 +1777,20 @@
         scene.add(car);
         dynamicObjects.push({ mesh: car, type: 'hover', baseY: 0 });
         playTone(520, 0.16, 'triangle', 0.08);
-        showToast('호버카 소환 완료');
+        showToast('호버카 소환 (' + dynamicObjects.length + '/' + MAX_SPAWNS + ')');
       }
 
       function spawnBounce() {
+        enforceSpawnLimit();
         const pos = getSpawnPos();
         const pad = addBouncePad(pos.x, pos.z);
         dynamicObjects.push({ mesh: pad, type: 'bounce', baseY: 0.14 });
         playTone(660, 0.18, 'sine', 0.08);
-        showToast('바운스 패드 소환 완료 (밟으면 점프)');
+        showToast('바운스 패드 소환 (' + dynamicObjects.length + '/' + MAX_SPAWNS + ')');
       }
 
       function spawnCrystal() {
+        enforceSpawnLimit();
         const pos = getSpawnPos();
         const cube = new THREE.Mesh(
           new THREE.BoxGeometry(1.1, 1.1, 1.1),
@@ -1314,7 +1807,7 @@
         scene.add(cube);
         dynamicObjects.push({ mesh: cube, type: 'spin', baseY: 1.1 });
         playTone(780, 0.15, 'sine', 0.07);
-        showToast('네온 큐브 소환 완료');
+        showToast('네온 큐브 소환 (' + dynamicObjects.length + '/' + MAX_SPAWNS + ')');
       }
 
       function clearSpawns() {
@@ -1401,14 +1894,175 @@
         { name: '에메랄드', color: 0x10b981, emissive: 0x059669 },
         { name: '골드 앰버', color: 0xf59e0b, emissive: 0xd97706 }
       ];
-      document.getElementById('btn-avatar-color').addEventListener('click', function () {
-        state.avatarColorIdx = (state.avatarColorIdx + 1) % avatarPalettes.length;
-        const p = avatarPalettes[state.avatarColorIdx];
+      const avatarModal = document.getElementById('avatar-modal');
+      function syncAvatarVisuals() {
+        const p = avatarPalettes[state.avatarColorIdx] || avatarPalettes[0];
         accentSuitMat.color.setHex(p.color);
         accentSuitMat.emissive.setHex(p.emissive);
-        playTone(540, 0.12, 'triangle', 0.06);
-        showToast('아바타 컬러: ' + p.name);
+        wingsGroup.visible = !!state.accWings;
+        gogglesMesh.visible = !!state.accGoggles;
+        headsetGroup.visible = !!state.accHeadset;
+        document.getElementById('acc-wings-state').textContent = state.accWings ? '장착됨' : '해제됨';
+        document.getElementById('acc-wings-state').className = state.accWings ? 'text-[11px] font-bold text-sky-300' : 'text-[11px] text-slate-400';
+        document.getElementById('acc-goggles-state').textContent = state.accGoggles ? '장착됨' : '해제됨';
+        document.getElementById('acc-goggles-state').className = state.accGoggles ? 'text-[11px] font-bold text-sky-300' : 'text-[11px] text-slate-400';
+        document.getElementById('acc-headset-state').textContent = state.accHeadset ? '장착됨' : '해제됨';
+        document.getElementById('acc-headset-state').className = state.accHeadset ? 'text-[11px] font-bold text-sky-300' : 'text-[11px] text-slate-400';
+      }
+
+      let savedCamDist = 7.5;
+      document.getElementById('btn-avatar-color').addEventListener('click', function () {
+        const opening = avatarModal.classList.contains('hidden');
+        avatarModal.classList.toggle('hidden', !opening);
+        if (opening) {
+          savedCamDist = state.targetCamDist;
+          state.targetCamDist = 3.8;
+          state.targetCamPitch = 0.2;
+          state.targetCamYaw = player.yaw + Math.PI;
+          syncAvatarVisuals();
+        } else {
+          state.targetCamDist = savedCamDist;
+        }
       });
+      document.getElementById('btn-close-avatar').addEventListener('click', function () {
+        avatarModal.classList.add('hidden');
+        state.targetCamDist = savedCamDist;
+      });
+
+      [0, 1, 2, 3].forEach(function (idx) {
+        document.getElementById('btn-col-' + idx).addEventListener('click', function () {
+          state.avatarColorIdx = idx;
+          syncAvatarVisuals();
+          saveProgress();
+          playTone(540 + idx * 60, 0.12, 'triangle', 0.06);
+        });
+      });
+
+      document.getElementById('btn-acc-wings').addEventListener('click', function () {
+        state.accWings = !state.accWings;
+        syncAvatarVisuals();
+        saveProgress();
+        playTone(620, 0.12, 'sine', 0.06);
+      });
+      document.getElementById('btn-acc-goggles').addEventListener('click', function () {
+        state.accGoggles = !state.accGoggles;
+        syncAvatarVisuals();
+        saveProgress();
+        playTone(620, 0.12, 'sine', 0.06);
+      });
+      document.getElementById('btn-acc-headset').addEventListener('click', function () {
+        state.accHeadset = !state.accHeadset;
+        syncAvatarVisuals();
+        saveProgress();
+        playTone(620, 0.12, 'sine', 0.06);
+      });
+
+      document.getElementById('btn-emote-dance').addEventListener('click', function () {
+        state.emoteType = 'dance';
+        state.emoteUntil = performance.now() + 4000;
+        playTone(720, 0.18, 'triangle', 0.08);
+      });
+      document.getElementById('btn-emote-wave').addEventListener('click', function () {
+        state.emoteType = 'wave';
+        state.emoteUntil = performance.now() + 3000;
+        playTone(580, 0.15, 'sine', 0.07);
+      });
+
+      // --- 2026 Hit-Game Mechanics: Coin Rain Event, Combo Fever & Live Ranking ---
+      const rainCoinGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.1, 16);
+      const rainCoinMat = new THREE.MeshStandardMaterial({
+        color: 0xfde047,
+        emissive: 0xeab308,
+        emissiveIntensity: 1.3,
+        roughness: 0.15,
+        metalness: 0.9
+      });
+
+      function triggerCoinRain() {
+        for (let i = 0; i < 12; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const rad = 2 + Math.random() * 14;
+          const c = new THREE.Mesh(rainCoinGeo, rainCoinMat);
+          c.rotation.x = Math.PI / 2;
+          c.position.set(Math.cos(ang) * rad, 11 + Math.random() * 6, Math.sin(ang) * rad);
+          c.castShadow = true;
+          scene.add(c);
+          rainCoins.push({ mesh: c, vy: -(2.5 + Math.random() * 2.0), life: 16 });
+        }
+        playTone(740, 0.22, 'triangle', 0.08);
+        showToast('🌧️ 황금 코인 비! 떨어지는 코인을 연속으로 주우세요!');
+      }
+
+      function addComboReward(baseAmount, pos) {
+        const now = performance.now();
+        if (now < state.comboUntil) {
+          state.comboCount = Math.min(10, state.comboCount + 1);
+        } else {
+          state.comboCount = 1;
+        }
+        state.comboUntil = now + 3500;
+        const mult = 1 + (state.comboCount - 1) * 0.25;
+        const earned = Math.round(baseAmount * getTotalMult() * mult);
+        state.coins += earned;
+        if (pos) spawnParticles(pos, 0xfde047, 12);
+        playTone(620 + state.comboCount * 65, 0.14, 'sine', 0.08);
+        showToast((state.comboCount > 1 ? '🔥 ' + state.comboCount + ' COMBO! ' : '') + '+' + formatCoins(earned) + ' C');
+        updateEconomyUI();
+      }
+
+      const rankModal = document.getElementById('rank-modal');
+      function renderLeaderboard() {
+        const board = [
+          { name: '나 (플레이어)', coins: state.coins, rb: state.rebirths, isMe: true },
+          { name: '루나', coins: Math.round(1800 + (performance.now() * 0.05)), rb: 0 },
+          { name: '카이', coins: Math.round(4500 + (performance.now() * 0.12)), rb: 1 },
+          { name: '미니', coins: Math.round(920 + (performance.now() * 0.03)), rb: 0 }
+        ].sort(function (a, b) { return b.coins - a.coins; });
+
+        const list = document.getElementById('rank-list');
+        list.innerHTML = '';
+        board.forEach(function (entry, idx) {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between p-2.5 rounded-2xl border ' + (entry.isMe ? 'bg-sky-500/20 border-sky-400/50' : 'bg-white/5 border-white/10');
+          row.innerHTML =
+            '<div class="flex items-center gap-2.5">' +
+              '<span class="w-6 h-6 rounded-full bg-white/10 flex items-center justify-center text-xs font-bold">' + (idx + 1) + '</span>' +
+              '<div>' +
+                '<div class="text-xs font-bold text-white">' + entry.name + '</div>' +
+                '<div class="text-[10px] text-slate-400">👑 환생 ' + entry.rb + '회</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="text-xs font-bold text-emerald-300">' + formatCoins(entry.coins) + ' C</div>';
+          list.appendChild(row);
+        });
+      }
+
+      document.getElementById('btn-open-rank').addEventListener('click', function () {
+        rankModal.classList.remove('hidden');
+        rankModal.classList.add('flex');
+        renderLeaderboard();
+      });
+      document.getElementById('btn-close-rank').addEventListener('click', function () {
+        rankModal.classList.add('hidden');
+        rankModal.classList.remove('flex');
+      });
+
+      function toggleWorldGravity() {
+        state.lowGravity = !state.lowGravity;
+        const worldBtn = document.getElementById('btn-world-toggle');
+        if (state.lowGravity) {
+          worldBtn.textContent = '🚀';
+          setEnvironment('night');
+          showToast('🚀 우주 저중력 존 진입! 점프 높이가 2배가 됩니다');
+        } else {
+          worldBtn.textContent = '🌍';
+          setEnvironment('day');
+          showToast('🌍 메인 광장으로 복귀했습니다');
+        }
+        spawnParticles(player.pos.clone().add(new THREE.Vector3(0, 1.2, 0)), 0xa855f7, 20);
+        playTone(state.lowGravity ? 760 : 420, 0.22, 'triangle', 0.08);
+      }
+      document.getElementById('btn-world-toggle').addEventListener('click', toggleWorldGravity);
 
       function toggleDrive() {
         if (state.drivingCar) {
@@ -1525,7 +2179,7 @@
       document.getElementById('btn-quality').addEventListener('click', function () {
         state.ultraQuality = !state.ultraQuality;
         this.classList.toggle('active', state.ultraQuality);
-        this.textContent = state.ultraQuality ? 'HD' : 'SD';
+        this.textContent = state.ultraQuality ? 'HD 초고화질' : 'SD 균형모드';
         renderer.setPixelRatio(state.ultraQuality ? Math.min(window.devicePixelRatio || 1, 2) : 1);
         sunLight.shadow.mapSize.set(state.ultraQuality ? 2048 : 1024, state.ultraQuality ? 2048 : 1024);
         if (sunLight.shadow.map) {
@@ -1669,8 +2323,8 @@
             player.yaw = state.camYaw;
           }
 
-          // Gravity & Floor / Platform / Obby Height Check
-          player.vel.y -= 21 * dt;
+          // Gravity (Normal Plaza vs Low-Gravity Space Zone)
+          player.vel.y -= (state.lowGravity ? 9.5 : 21) * dt;
           player.pos.y += player.vel.y * dt;
 
           let groundY = 0;
@@ -1734,10 +2388,13 @@
         avatarGroup.rotation.y = player.yaw;
 
         if (isMoving && player.onGround) {
+          state.emoteType = null;
           player.walkCycle += dt * (state.sprinting ? 14 : 9);
           const swing = Math.sin(player.walkCycle) * 0.65;
           leftArm.rotation.x = swing;
           rightArm.rotation.x = -swing;
+          leftArm.rotation.z = 0;
+          rightArm.rotation.z = 0;
           leftLeg.rotation.x = -swing;
           rightLeg.rotation.x = swing;
           torso.position.y = 1.25 + Math.abs(Math.cos(player.walkCycle)) * 0.05;
@@ -1746,12 +2403,40 @@
           rightArm.rotation.x = -0.5;
           leftLeg.rotation.x = 0.25;
           rightLeg.rotation.x = -0.25;
+        } else if (state.emoteType && now < state.emoteUntil) {
+          if (state.emoteType === 'dance') {
+            const t = now * 0.012;
+            leftArm.rotation.z = -1.2 + Math.sin(t) * 0.6;
+            rightArm.rotation.z = 1.2 - Math.sin(t) * 0.6;
+            leftLeg.rotation.x = Math.sin(t * 2) * 0.35;
+            rightLeg.rotation.x = -Math.sin(t * 2) * 0.35;
+            torso.position.y = 1.25 + Math.abs(Math.sin(t)) * 0.14;
+          } else if (state.emoteType === 'wave') {
+            rightArm.rotation.z = 2.4 + Math.sin(now * 0.014) * 0.45;
+            leftArm.rotation.z = 0;
+          }
         } else {
           leftArm.rotation.x *= 0.85;
           rightArm.rotation.x *= 0.85;
+          leftArm.rotation.z *= 0.85;
+          rightArm.rotation.z *= 0.85;
           leftLeg.rotation.x *= 0.85;
           rightLeg.rotation.x *= 0.85;
           torso.position.y = 1.25 + Math.sin(now * 0.003) * 0.015;
+        }
+
+        // Subtle Wing Flap & Portal Animation + Trigger
+        if (state.accWings) {
+          wingL.rotation.y = -0.35 + Math.sin(now * 0.008) * 0.22;
+          wingR.rotation.y = 0.35 - Math.sin(now * 0.008) * 0.22;
+        }
+        portalRing.rotation.z += dt * 1.4;
+        if (now > state.portalCooldown) {
+          const pDist = Math.hypot(player.pos.x - portalPos.x, player.pos.z - portalPos.z);
+          if (pDist < 2.1) {
+            state.portalCooldown = now + 3500;
+            toggleWorldGravity();
+          }
         }
 
         // First-person vs Third-person vs Driving visibility
@@ -1774,6 +2459,36 @@
           });
           promptEl.classList.toggle('hidden', !nearCar);
           if (nearCar) driveBtn.textContent = '🚗 탑승하기 (F)';
+        }
+
+        // Coin Rain Event Countdown & Falling Coins Update
+        state.nextRainAt -= dt;
+        if (state.nextRainAt <= 0) {
+          state.nextRainAt = 25;
+          triggerCoinRain();
+        }
+        if (fpsFrames % 10 === 0) {
+          const etEl = document.getElementById('event-timer');
+          if (etEl) etEl.textContent = Math.ceil(state.nextRainAt) + 's';
+        }
+        for (let i = rainCoins.length - 1; i >= 0; i--) {
+          const rc = rainCoins[i];
+          rc.life -= dt;
+          if (rc.mesh.position.y > 0.5) {
+            rc.mesh.position.y = Math.max(0.5, rc.mesh.position.y + rc.vy * dt);
+          }
+          rc.mesh.rotation.z += dt * 3.0;
+          const d = Math.hypot(player.pos.x - rc.mesh.position.x, (player.pos.y + 0.8) - rc.mesh.position.y, player.pos.z - rc.mesh.position.z);
+          if (d < 1.7) {
+            addComboReward(120, rc.mesh.position.clone());
+            scene.remove(rc.mesh);
+            rainCoins.splice(i, 1);
+            continue;
+          }
+          if (rc.life <= 0) {
+            scene.remove(rc.mesh);
+            rainCoins.splice(i, 1);
+          }
         }
 
         // Passive Tycoon CPS Income
@@ -1874,24 +2589,19 @@
             orb.collected = true;
             orb.mesh.visible = false;
             state.orbsCollected++;
-            const reward = Math.round(75 * getTotalMult());
-            state.coins += reward;
-            document.getElementById('orb-counter').textContent = '⚡ ' + state.orbsCollected + '/8';
-            spawnParticles(orb.mesh.position.clone(), 0xfbbf24, 14);
-            playTone(880, 0.2, 'sine', 0.09);
+            document.getElementById('orb-counter').textContent = state.orbsCollected + '/8';
+            addComboReward(75, orb.mesh.position.clone());
             if (state.orbsCollected === 8) {
               const clearBonus = Math.round(500 * getTotalMult());
               state.coins += clearBonus;
-              showToast('8/8 완주 보너스 +' + formatCoins(clearBonus) + ' C! 오브가 곧 리필됩니다');
+              showToast('🎉 8/8 완주 보너스 +' + formatCoins(clearBonus) + ' C!');
               setTimeout(function () {
                 state.orbsCollected = 0;
                 energyOrbs.forEach(function (o) { o.collected = false; o.mesh.visible = true; });
-                document.getElementById('orb-counter').textContent = '⚡ 0/8';
+                document.getElementById('orb-counter').textContent = '0/8';
               }, 4000);
-            } else {
-              showToast('오브 획득! +' + formatCoins(reward) + ' C');
+              updateEconomyUI();
             }
-            updateEconomyUI();
           }
         });
 
@@ -1915,7 +2625,8 @@
         }
 
         // Compute 360° Orbit Camera Position with Floor Collision Clamp
-        const pivot = new THREE.Vector3(player.pos.x, player.pos.y + 1.85, player.pos.z);
+        const isAvatarOpen = !avatarModal.classList.contains('hidden');
+        const pivot = new THREE.Vector3(player.pos.x, player.pos.y + (isAvatarOpen ? 1.05 : 1.85), player.pos.z);
         const horiz = Math.cos(state.camPitch) * state.camDist;
         const vert = Math.sin(state.camPitch) * state.camDist;
         const camX = pivot.x + Math.sin(state.camYaw) * horiz;
